@@ -11,6 +11,7 @@
     "build": "next build && node scripts/verify-static-export.mjs",
     "lint": "biome check",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
     "generate:api-types": "openapi-typescript ../docs/api/openapi.yaml -o src/types/openapi.d.ts && biome format --write src/types/openapi.d.ts"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@playwright/test": "1.65.1",
     "@types/node": "22.19.15",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.2.3",
