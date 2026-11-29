@@ -32,3 +32,7 @@ Solo `/` ofrece la descarga del CV. `/en` no muestra una opción de CV y no se p
 | Foto de perfil | [JPEG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/profilephoto.jpeg) | `image/jpeg` | HTTP 200 |
 
 La URL original del logo respondió como `image/jpeg` pese a la extensión `.webp`; la URL documentada fuerza el formato `f-webp` y se verificó como `image/webp`. Repetir la comprobación de estado y MIME si cambia la URL o su configuración.
+
+## Iconos de tecnologías
+
+Los SVG locales de `frontend/public/icons/devicon-v2.16.0/` proceden de Devicon v2.16.0, licencia MIT. La selección incluye React, TypeScript, Next.js, Java, Spring, PostgreSQL, Python, Docker y Cloudflare. Cada archivo se valida durante el build contra el máximo aprobado de 15 KB; los nombres de las tecnologías siguen visibles como texto aunque un icono falle.

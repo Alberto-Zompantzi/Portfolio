@@ -46,11 +46,17 @@ export function ProjectPermalinkButton({
   if (!hydrated) return null
 
   return (
-    <div>
-      <button type="button" onClick={copyPermalink}>
+    <div className="project-permalink">
+      <button
+        className="project-permalink__button"
+        type="button"
+        onClick={copyPermalink}
+      >
         {copy[locale].action}
       </button>
-      <p aria-live="polite">{status}</p>
+      <p className="project-permalink__status" aria-live="polite">
+        {status}
+      </p>
     </div>
   )
 }

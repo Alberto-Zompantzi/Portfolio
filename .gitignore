@@ -8,6 +8,8 @@ node_modules/
 out/
 /frontend/.next/
 /frontend/out/
+/frontend/test-results/
+/frontend/playwright-report/
 /backend/build/
 /backend/.gradle/
 /backend/target/

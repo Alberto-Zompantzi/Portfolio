@@ -123,7 +123,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <section className="contact" aria-labelledby="contact-title">
+    <section className="contact" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">{text.title}</h2>
       <p>{text.intro}</p>
       <form
