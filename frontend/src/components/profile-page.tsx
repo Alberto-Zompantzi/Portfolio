@@ -7,6 +7,8 @@ import type {
 import { projects } from '../data/projects'
 import { ContactForm } from './contact-form'
 import { ProjectPermalinkButton } from './project-permalink-button'
+import styles from './project-preview.module.css'
+import { ProjectPreviewImage } from './project-preview-image'
 
 interface ProfilePageProps {
   locale: 'es' | 'en'
@@ -30,6 +32,9 @@ const copy = {
     stack: 'Stack',
     role: 'Rol',
     architecture: 'Arquitectura',
+    flowOrDiagram: 'Flujo o diagrama',
+    technicalChallenges: 'Retos técnicos',
+    results: 'Resultados',
     repository: 'Repositorio público',
     production: 'Sitio en producción',
     footer: 'Portafolio profesional de',
@@ -48,6 +53,9 @@ const copy = {
     stack: 'Stack',
     role: 'Role',
     architecture: 'Architecture',
+    flowOrDiagram: 'Flow or diagram',
+    technicalChallenges: 'Technical challenges',
+    results: 'Results',
     repository: 'Public repository',
     production: 'Live website',
     footer: 'Professional portfolio of',
@@ -146,6 +154,11 @@ export function ProfilePage({
           <h2 id="projects-title">{text.projects}</h2>
           {projects.map((project) => {
             const content = project.locales[locale]
+            const media = project.mediaId
+              ? mediaCatalog.assets.find(
+                  (asset) => asset.id === project.mediaId,
+                )
+              : undefined
 
             return (
               <article key={project.slug}>
@@ -160,6 +173,20 @@ export function ProfilePage({
                   aria-labelledby={`${project.slug}-title`}
                 >
                   <h4 id={`${project.slug}-title`}>{content.title}</h4>
+                  {media && (
+                    <figure className={styles.projectPreview}>
+                      <div className={styles.screen}>
+                        <div className={styles.camera} aria-hidden="true" />
+                        <div className={styles.viewport}>
+                          <ProjectPreviewImage asset={media} locale={locale} />
+                        </div>
+                      </div>
+                      <div className={styles.hinge} aria-hidden="true" />
+                      <div className={styles.base} aria-hidden="true">
+                        <div className={styles.trackpad} />
+                      </div>
+                    </figure>
+                  )}
                   <dl>
                     <dt>{text.projectSummary}</dt>
                     <dd>{content.summary}</dd>
@@ -177,19 +204,39 @@ export function ProfilePage({
                         <dd>{content.architecture}</dd>
                       </>
                     )}
+                    {content.flowOrDiagram && (
+                      <>
+                        <dt>{text.flowOrDiagram}</dt>
+                        <dd>{content.flowOrDiagram}</dd>
+                      </>
+                    )}
+                    {content.technicalChallenges && (
+                      <>
+                        <dt>{text.technicalChallenges}</dt>
+                        <dd>{content.technicalChallenges}</dd>
+                      </>
+                    )}
+                    {content.results && (
+                      <>
+                        <dt>{text.results}</dt>
+                        <dd>{content.results}</dd>
+                      </>
+                    )}
                   </dl>
-                  <ul>
-                    {project.repoUrl && (
-                      <li>
-                        <a href={project.repoUrl}>{text.repository}</a>
-                      </li>
-                    )}
-                    {project.liveUrl && (
-                      <li>
-                        <a href={project.liveUrl}>{text.production}</a>
-                      </li>
-                    )}
-                  </ul>
+                  {(project.repoUrl || project.liveUrl) && (
+                    <ul>
+                      {project.repoUrl && (
+                        <li>
+                          <a href={project.repoUrl}>{text.repository}</a>
+                        </li>
+                      )}
+                      {project.liveUrl && (
+                        <li>
+                          <a href={project.liveUrl}>{text.production}</a>
+                        </li>
+                      )}
+                    </ul>
+                  )}
                   <ProjectPermalinkButton slug={project.slug} locale={locale} />
                 </section>
               </article>

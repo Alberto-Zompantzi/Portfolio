@@ -15,6 +15,16 @@ Revisión realizada el **2026-11-23** para cerrar D-04a/D-04b. La visibilidad se
 
 Los repositorios de cada proyecto aparecieron con visibilidad `public` en la consulta. La revisión no afirma que sus ramas o despliegues estén libres de contenido sensible; este registro decide qué destinos puede mostrar el portafolio y mantiene los enlaces fuera del alcance excluidos.
 
+## Extensión de alcance para FinShield — Issue #22
+
+Revisión realizada el **2026-11-28** tras la decisión explícita del propietario de incluir FinShield AI en el catálogo. El repositorio [`Alberto-Zompantzi/nexus-ai-agent`](https://github.com/Alberto-Zompantzi/nexus-ai-agent) aparece como público. Su README documenta una aplicación RAG con interfaz Streamlit y referencias a fuentes. La captura `finshield` fue proporcionada por el propietario y su URL de ImageKit respondió HTTP 200 con `Content-Type: image/png`.
+
+**ES:** FinShield AI es un agente RAG que consulta documentación financiera y presenta respuestas con referencias a sus fuentes.
+
+**EN:** FinShield AI is a RAG agent that searches financial documentation and presents answers with references to their sources.
+
+Publicar únicamente el repositorio público. No se incorpora una URL de producción: la referencia IP/HTTP del README no se ha confirmado como destino aprobado para el catálogo. La descripción evita afirmar cumplimiento regulatorio certificado, resultados, uso productivo o disponibilidad operacional.
+
 ## Texto de MediFlow revisado
 
 **ES:** MediFlow es un prototipo que procesa documentos y ayuda a organizar la información extraída para su revisión por una persona. La solución separa la interfaz, el procesamiento del servicio y la asistencia de IA; las decisiones que requieren validación permanecen sujetas a revisión humana.

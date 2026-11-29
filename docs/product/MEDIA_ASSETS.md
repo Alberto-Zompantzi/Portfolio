@@ -1,11 +1,16 @@
 # Inventario de medios públicos
 
-Fuente documental temporal para las URLs externas verificadas hasta que los tickets de frontend las registren en `frontend/src/config/media.ts`. Solo contiene referencias públicas; los binarios permanecen en ImageKit y no se guardan en Git.
+Inventario documental de URLs externas consumidas por `frontend/src/config/media.ts`. Solo contiene referencias públicas; los binarios permanecen en ImageKit y no se guardan en Git.
 
 ## Capturas de proyectos (D-03)
 
 | Activo | URL pública verificada | Content-Type | Respuesta |
 | --- | --- | --- | --- |
+| FinShield AI | [PNG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/finshield) | `image/png` | HTTP 200 (2026-11-28) |
+| Tzompcomer | [JPEG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/tzompcomer) | `image/jpeg` | HTTP 200 (2026-11-28) |
+| DivertiKids | [JPEG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/divertikids) | `image/jpeg` | HTTP 200 (2026-11-28) |
+| Casa Zompantzi | [JPEG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/casazompantzi) | `image/jpeg` | HTTP 200 (2026-11-28) |
+| Sunnyside Boutique | [JPEG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/sunnyside) | `image/jpeg` | HTTP 200 (2026-11-28) |
 | MediFlow | [PNG fijo en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/Mediflow.png?tr=f-png&updatedAt=1795494088794) | `image/png` | HTTP 200 |
 | Automatización LinkedIn | [JPG en ImageKit](https://ik.imagekit.io/seefqe4nn/Portfolio/automatizaci%C3%B3n%20presencial%20LinkedIn.jpg?updatedAt=1795494087541) | `image/jpeg` | HTTP 200 |
 

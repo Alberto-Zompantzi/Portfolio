@@ -1,6 +1,7 @@
 :root {
   --color-bg: #0f131c;
   --color-surface: #181c24;
+  --color-surface-elevated: #1c2028;
   --color-text-primary: #f4f2fa;
   --color-text-secondary: #cbc3d7;
   --color-accent: #d0bcff;
@@ -13,12 +14,15 @@
   --space-group: 24px;
   --space-control: 12px;
   --space-tight: 8px;
+  --space-micro: 4px;
   --space-mobile-group: 16px;
   --space-layout-gutter: 24px;
   --space-mobile-gutter: 16px;
   --measure-contact: 72ch;
   --radius-control: 4px;
   --radius-button: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
 }
 
 body {
