@@ -29,6 +29,48 @@ export type ProjectCatalog = Project[]
 /** Filas 3a y 3b: fichas respaldadas por fuentes públicas y PROJECT_VERIFICATION.md. */
 export const projects: ProjectCatalog = [
   {
+    slug: 'finshield-ai',
+    visibilityRule:
+      'Mostrar el repositorio público confirmado y omitir producción no aprobada.',
+    repoUrl: 'https://github.com/Alberto-Zompantzi/nexus-ai-agent',
+    liveUrl: null,
+    stackTags: ['ai_rag', 'data_storage', 'cloud_devops'],
+    roleTags: ['ai_rag_engineering'],
+    mediaId: 'finshield',
+    locales: {
+      es: {
+        title: 'FinShield AI',
+        summary:
+          'Agente RAG que consulta documentación financiera y presenta respuestas con referencias a sus fuentes.',
+        problem:
+          'Las consultas sobre documentación financiera requieren respuestas que puedan revisarse frente a sus fuentes.',
+        solution:
+          'La aplicación ingiere documentos y ofrece una interfaz de consulta que acompaña las respuestas con referencias de origen.',
+        stackDescription:
+          'Python 3.11, LangChain, FAISS, Google Gemini, Streamlit y Docker.',
+        roleDescription:
+          'Desarrollo del agente RAG y de la interfaz de consulta.',
+        architecture:
+          'El repositorio describe una cadena RAG de LangChain con índice FAISS, expuesta mediante una interfaz Streamlit.',
+      },
+      en: {
+        title: 'FinShield AI',
+        summary:
+          'A RAG agent that searches financial documentation and presents answers with references to their sources.',
+        problem:
+          'Questions about financial documentation require answers that can be checked against their sources.',
+        solution:
+          'The application ingests documents and provides a query interface that pairs answers with source references.',
+        stackDescription:
+          'Python 3.11, LangChain, FAISS, Google Gemini, Streamlit, and Docker.',
+        roleDescription:
+          'Development of the RAG agent and its query interface.',
+        architecture:
+          'The repository describes a LangChain RAG pipeline with a FAISS index, exposed through a Streamlit interface.',
+      },
+    },
+  },
+  {
     slug: 'tzompcomer',
     visibilityRule:
       'Mostrar únicamente el repositorio público y la producción confirmada.',
@@ -40,7 +82,7 @@ export const projects: ProjectCatalog = [
       'frontend_development',
       'full_stack_development',
     ],
-    mediaId: null,
+    mediaId: 'tzompcomer',
     locales: {
       es: {
         title: 'Tzompcomer B2B',
@@ -88,7 +130,7 @@ export const projects: ProjectCatalog = [
     liveUrl: null,
     stackTags: ['frontend_ui', 'backend_api', 'data_storage', 'cloud_devops'],
     roleTags: ['full_stack_development'],
-    mediaId: null,
+    mediaId: 'divertikids',
     locales: {
       es: {
         title: 'DivertiKids',
@@ -130,7 +172,7 @@ export const projects: ProjectCatalog = [
     liveUrl: null,
     stackTags: ['frontend_ui'],
     roleTags: ['frontend_development', 'ui_ux_seo'],
-    mediaId: null,
+    mediaId: 'casa-zompantzi',
     locales: {
       es: {
         title: 'Casa Zompantzi',
@@ -172,7 +214,7 @@ export const projects: ProjectCatalog = [
     liveUrl: null,
     stackTags: ['frontend_ui'],
     roleTags: ['frontend_development', 'ui_ux_seo'],
-    mediaId: null,
+    mediaId: 'sunnyside-boutique',
     locales: {
       es: {
         title: 'Sunnyside Boutique',

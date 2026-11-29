@@ -7,6 +7,8 @@ import type {
 import { projects } from '../data/projects'
 import { ContactForm } from './contact-form'
 import { ProjectPermalinkButton } from './project-permalink-button'
+import styles from './project-preview.module.css'
+import { ProjectPreviewImage } from './project-preview-image'
 
 interface ProfilePageProps {
   locale: 'es' | 'en'
@@ -172,14 +174,17 @@ export function ProfilePage({
                 >
                   <h4 id={`${project.slug}-title`}>{content.title}</h4>
                   {media && (
-                    <figure>
-                      {/* biome-ignore lint/performance/noImgElement: preserve the verified external media URL without inventing image dimensions or layout choices for this provisional structure. */}
-                      <img
-                        src={media.url}
-                        alt={media.alt[locale]}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                    <figure className={styles.projectPreview}>
+                      <div className={styles.screen}>
+                        <div className={styles.camera} aria-hidden="true" />
+                        <div className={styles.viewport}>
+                          <ProjectPreviewImage asset={media} locale={locale} />
+                        </div>
+                      </div>
+                      <div className={styles.hinge} aria-hidden="true" />
+                      <div className={styles.base} aria-hidden="true">
+                        <div className={styles.trackpad} />
+                      </div>
                     </figure>
                   )}
                   <dl>
