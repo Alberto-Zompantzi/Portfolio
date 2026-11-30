@@ -121,7 +121,7 @@
   margin: 0;
 }
 
-.projectIntro h3 { color: var(--color-accent-hover); }
+.projectIntro h3 { color: var(--color-text-primary); }
 
 .projectIntro p {
   color: var(--color-text-secondary);
