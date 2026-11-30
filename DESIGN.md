@@ -4,32 +4,34 @@ Especificación visual y de interacción para las rutas estáticas bilingües `/
 
 ## 1. Visión estética, referentes y arquitectura
 
-La interfaz toma como referencia visual principal [el portafolio de Paula Reixach](https://paulareixach.github.io/): fondo casi negro, espacio negativo, tipografía editorial de gran escala, retrato protagonista y acento violeta. Conserva la identidad técnica y el contenido comprobable del [portafolio de Alberto](https://albertozompantzi-portfolio.pages.dev/). Evita la acumulación de badges, paneles decorativos, brillos y datos de interfaz que compitan con el contenido.
+La interfaz replica la estructura y el lenguaje visual de [la referencia de Paula Reixach](https://paulareixach.github.io/): barra superior compacta, hero editorial con retrato en arco, violeta de acento, ticker de tecnologías, secciones amplias con jerarquía tipográfica centrada, proyectos alternados entre imagen y texto, experiencia, formación y contacto. La biografía, los proyectos, los enlaces y los medios pertenecen únicamente a Alberto Zompantzi.
 
-El diseño tiene un único modo oscuro, planos tonales sobrios y un halo violeta, menta y rosa reservado para el puntero. El violeta identifica enlaces y acciones; el verde se reserva para confirmaciones. La composición debe seguir siendo útil en HTML estático prerenderizado (`SSR_STATIC`), sin JavaScript, y conservar íntegro el contenido semántico para lectores ATS. JavaScript solo añade la mejora progresiva después de hidratar. Si la hidratación falla, las rutas, fichas en línea y formularios siguen legibles y navegables.
+La página ofrece modos oscuro y claro, con superficies sencillas, tipografía Plus Jakarta Sans y JetBrains Mono para etiquetas técnicas. El violeta identifica enlaces y acciones; el verde se reserva para confirmaciones. La composición debe seguir siendo útil en HTML estático prerenderizado (`SSR_STATIC`), sin JavaScript, y conservar íntegro el contenido semántico para lectores ATS. JavaScript solo añade navegación activa, tema, filtros, modal, ticker y efectos después de hidratar. Si la hidratación falla, las rutas, fichas en línea y formularios siguen legibles y navegables.
 
-Las animaciones se limitan a `transform` y `opacity`; no se animan layout, dimensiones, sombras ni color. `prefers-reduced-motion: reduce` desactiva el marquee continuo y el fondo animado. En `(pointer: coarse)` no se instala ni se ejecuta el fondo reactivo. El fondo solo entra en estado `INTERACTIVE_POINTER` después de hidratar en un dispositivo no táctil, sin preferencia de movimiento reducido y sin error de ejecución. El estado estático es siempre el fallback.
+Las animaciones se limitan a `transform` y `opacity`; no se animan layout, dimensiones ni color. El ticker de tecnologías se pausa con su control accesible, ante `prefers-reduced-motion: reduce` y en `(pointer: coarse)`. El fondo solo entra en estado `INTERACTIVE_POINTER` después de hidratar en un dispositivo con puntero fino, sin preferencia de movimiento reducido y sin error de ejecución. El estado estático es siempre el fallback.
 
 ## 2. Tokens de color y contraste
 
-Los contrastes se calcularon con la fórmula de luminancia relativa de WCAG. Los ratios reportados redondean a dos decimales; texto normal requiere al menos 4.5:1 y límites gráficos significativos al menos 3:1.
+Los tokens se declaran en `frontend/app/contact.css` para los temas oscuro y claro. Texto normal requiere al menos 4.5:1 y límites gráficos significativos al menos 3:1; revisar ambos temas, estados de interacción y fondos translúcidos con la fórmula de luminancia relativa de WCAG.
 
-| Token semántico | Hex | Uso y contraste aproximado |
+| Token semántico | Oscuro / Claro | Uso |
 | --- | --- | --- |
-| `--color-bg` | `#0A0910` | Fondo base. |
-| `--color-surface` | `#15131D` | Campos y superficies discretas. |
-| `--color-surface-elevated` | `#201D2B` | Popovers y modal. |
-| `--color-text-primary` | `#F8F7FC` | Títulos y cuerpo principal. 18.60:1 sobre fondo; 17.24:1 sobre superficie. |
-| `--color-text-secondary` | `#C7C3D1` | Descripciones y metadatos. 11.47:1 sobre fondo; 10.64:1 sobre superficie. |
-| `--color-accent` | `#A698FF` | Enlaces, CTA y selección. 8.08:1 sobre fondo; 7.49:1 sobre superficie. |
-| `--color-accent-hover` | `#C2B8FF` | Acento en hover. 10.94:1 sobre fondo; 10.15:1 sobre superficie. |
-| `--color-accent-cool` | `#72D8C6` | Matiz decorativo del halo interactivo; no se usa para texto. |
-| `--color-accent-warm` | `#FF88C2` | Matiz decorativo del halo interactivo; no se usa para texto. |
-| `--color-border` | `#686275` | Límites de controles y separadores. 3.39:1 sobre fondo; 3.14:1 sobre superficie. |
-| `--color-success` | `#4EDEA3` | Texto e iconos de éxito. 11.61:1 sobre fondo; 10.76:1 sobre superficie. |
-| `--color-error` | `#FFB4AB` | Texto e iconos de error. 11.67:1 sobre fondo; 10.82:1 sobre superficie. |
-| `--color-focus-ring` | `#A698FF` | Anillo de foco de 2 px; 8.08:1 sobre fondo. |
-| `--color-on-accent` | `#18132E` | Texto de CTA rellenos con `--color-accent`; 7.30:1 sobre el acento. |
+| `--color-bg` | `#0B0A12` / `#FFFFFF` | Fondo base oscuro / claro. |
+| `--color-bg-alt` | `#100E19` / `#F7F6FB` | Alternancia de superficies de página. |
+| `--color-surface` | `#15131F` / `#FFFFFF` | Campos y superficies discretas. |
+| `--color-surface-elevated` | `#15131F` / `#FFFFFF` | Popovers y modal. |
+| `--color-text-primary` | `#F2F0F8` / `#17151F` | Títulos y contenido principal. |
+| `--color-text-secondary` | `#B0ACBF` / `#555264` | Descripciones y metadatos. |
+| `--color-text-faint` | `#8E8A9E` / `#6B6879` | Metadatos secundarios. |
+| `--color-accent` | `#8F8CFF` / `#4F46E5` | Enlaces, CTA y selección. |
+| `--color-accent-hover` | `#B69CFF` / `#7C3AED` | Acento en hover. |
+| `--color-accent-cool` | `#72D8C6` | Luz decorativa del fondo interactivo; no se usa para texto. |
+| `--color-accent-warm` | `#FF88C2` | Luz decorativa del fondo interactivo; no se usa para texto. |
+| `--color-border` | `rgb(255 255 255 / 8%)` / `#E7E5EE` | Límites de controles y separadores. |
+| `--color-success` | `#5FE0A8` | Mensajes de éxito. |
+| `--color-error` | `#FFB4AB` | Mensajes de error. |
+| `--color-focus-ring` | `#A698FF` / `#4F46E5` | Anillo de foco visible de 2 px. |
+| `--color-on-accent` | `#12101A` / `#FFFFFF` | Texto sobre CTA rellenos. |
 
 Los CTA rellenos con `--color-accent` usan texto `--color-on-accent`. Verificar contraste WCAG de cada estado con los tokens vigentes. No comunicar estado únicamente con color: acompañar error, éxito y selección con texto, icono, borde o estado semántico. El borde decorativo no sustituye el indicador de foco.
 
@@ -71,8 +73,8 @@ Todo componente conserva la misma semántica y orden de contenido en `/` y `/en`
 | Tarjeta de proyecto y ficha técnica en línea | La tarjeta resume proyecto y ofrece ancla `#<slug>`. El bloque completo está presente y visible en HTML inicial, sin `hidden`, `display:none`, `opacity:0`, altura cero ni desplazamiento fuera de pantalla. Imágenes usan `alt` localizado y proporción reservada. Ante error de carga hidratado, reemplazar el recurso con `MediaAsset.visualFallback`, conservando el espacio y alternativa textual. | `default`; `hover` sin elevar ni recolorear en exceso; `focus-visible` en cada enlace; `disabled` para acción no disponible sin enlace; `loading` con espacio reservado; `empty` con ilustración/fallback y texto; `error` muestra `visualFallback` o explicación; `success` imagen y enlaces verificados disponibles. |
 | Filtros de catálogo y modal progresivo | En SSR los filtros no ocultan tarjetas y cada enlace abre la ficha en línea. Solo tras hidratar se habilita el filtrado y modal; conservar fallback completo si falla JS. Modal con nombre accesible, foco contenido, cierre Escape y retorno del foco al activador. | `default`; `hover` y `focus-visible` en controles; `disabled` durante inicialización o sin opciones; `loading` mientras hidrata; `empty` mensaje localizado al no haber coincidencias; `error` conserva catálogo estático; `success` filtros aplicados o ficha abierta. |
 | Formulario de contacto | Renderizado estático en ambas rutas; `<label>` explícito asociado a cada campo; nota de privacidad visible en todo momento. Submit empieza `disabled` en SSR y se habilita solo tras hidratar. Incluir `<noscript>` localizado que explica la limitación. Honeypot solo cliente; payload de API solo `nombre`, `email`, `mensaje`; endpoint proviene de variable de entorno, nunca de un enlace visible. | `default`: `IDLE`; `hover` / `focus-visible` en campos y botón; `disabled` en SSR y durante envío; `loading`: mensaje localizado, contemplando cold start y evitando duplicados; `empty`: errores de validación por campo; `error`: validación o red localizada, valores conservados y reintento; `success`: confirmación localizada y formulario en estado final claro. |
-| Marquee SVG de tecnologías | Cada icono a color se acompaña del nombre en texto plano indexable en SSR. Pausa en `:hover`, `:focus-within` y al tocar/activar en táctil. Movimiento solo por `transform`; el texto se conserva si se reduce movimiento. | `default`: quieto en SSR y movimiento opcional tras hidratar; `hover`/`focus-visible`: pausa; `disabled`: estático con movimiento reducido o toque; `loading`: no requerido; `empty`: omitir sección; `error`: lista textual sigue visible si falla SVG; `success`: iconos y texto cargados. |
-| Fondo reactivo | `SSR_STATIC` omite el halo. Tras hidratar, habilitar `INTERACTIVE_POINTER` solo con `(hover: hover) and (pointer: fine)`, movimiento permitido y sin error. El halo multicolor sigue el puntero en pasos de 5 % y actualiza `transform` como máximo una vez por frame; transición y visibilidad usan solo `transform`/`opacity`. No registrar listeners de puntero en táctil ni con movimiento reducido. | `default`: fondo estático; `hover`: halo de violeta, menta y rosa bajo el cursor; `focus-visible`: no aplica; `disabled`: táctil/reducción de movimiento; `loading`: estático durante hidratación; `error`: `STATIC_FALLBACK` sin listeners; `success`: seguimiento activo en escritorio compatible. |
+| Ticker de tecnologías | Cada icono a color se acompaña del nombre en texto plano indexable en SSR. El desplazamiento se pausa con un botón accesible y queda estático en movimiento reducido o puntero táctil. | `default`: visible en SSR; `hover`/`focus-visible`: botón de pausa visible; `disabled`: ticker estático ante reducción de movimiento o toque; `loading`: no requerido; `empty`: omitir sección; `error`: nombres en texto permanecen visibles; `success`: iconos y texto cargados. |
+| Fondo reactivo | `SSR_STATIC` omite el halo. Tras hidratar, habilitar `INTERACTIVE_POINTER` solo con `(hover: hover) and (pointer: fine)`, movimiento permitido y sin error. El halo circular multicolor sigue el puntero en pasos de 5 % y actualiza `transform` como máximo una vez por frame; transición y visibilidad usan solo `transform`/`opacity`. No registrar listeners de puntero en táctil ni con movimiento reducido. | `default`: fondo estático; `hover`: halo circular de violeta, menta y rosa bajo el cursor; `focus-visible`: no aplica; `disabled`: táctil/reducción de movimiento; `loading`: estático durante hidratación; `error`: `STATIC_FALLBACK` sin listeners; `success`: seguimiento activo en escritorio compatible. |
 
 ### Reglas comunes de estado
 
@@ -90,4 +92,4 @@ Todo componente conserva la misma semántica y orden de contenido en `/` y `/en`
 5. No se oculta contenido de ficha técnica en HTML servido. Ningún modal o filtro es requisito para descubrir contenido; su lógica es solo mejora progresiva.
 6. Revisar contraste de texto normal ≥ 4.5:1 y texto grande, componentes y bordes significativos ≥ 3:1, en cada fondo y estado real, incluidos hover, foco, error, éxito y deshabilitado.
 7. Verificar teclado, zoom, flujo a 360 px, enlaces ES/EN, `prefers-reduced-motion`, dispositivo `(pointer: coarse)`, error de hidratación y fallos de imagen. Los activos externos deben conservar `alt` localizado y fallback visual.
-8. El marquee y fondo reactivo respetan movimiento reducido; ninguna animación utiliza propiedades distintas de `transform` y `opacity`. Si la mejora interactiva falla, el resultado permanece estático y utilizable.
+8. El fondo reactivo respeta movimiento reducido; ninguna animación utiliza propiedades distintas de `transform` y `opacity`. La lista de tecnologías es estática. Si la mejora interactiva falla, el resultado permanece estático y utilizable.

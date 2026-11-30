@@ -47,3 +47,21 @@ La copia omite cuentas, direcciones de correo, URLs de webhooks, IDs, prompts, p
 - La decisión de producción de cada proyecto se limita a las URLs confirmadas en el Brief. No se infieren dominios a partir de nombres de proyecto.
 - Los textos anteriores son las únicas copias autorizadas por esta revisión. Los insumos locales sin sanitizar no deben copiarse al código, a documentación pública ni a logs.
 - Para n8n, el archivo `.json` de origen no estaba disponible. Cualquier afirmación sobre el comportamiento exacto del flujo, integraciones o stack requiere contrastar ese insumo antes de ampliarse.
+
+## Puerta de aceptación HU-10 — rediseño visual — Issue #69
+
+Revisión realizada el **2026-11-29** para integrar la reconstrucción visual de la referencia de Paula Reixach, con contenido y activos propios de Alberto, en `main`.
+
+| Punto | Evidencia | Resultado |
+| --- | --- | --- |
+| 1. HTML estático y detalle ATS | `pnpm test:e2e` comprueba el catálogo completo con JavaScript desactivado en `/` y `/en`; `pnpm build` verifica las rutas prerenderizadas. | Aprobado |
+| 2. CV español | El enlace aparece solo en `/`; la URL de ImageKit responde HTTP 200. Extracción con `pypdf`: 1 página y 3,600 caracteres seleccionables. | Aprobado |
+| 3. Secretos, binarios y material local | `gitleaks` analizó 67 commits; el único hallazgo fue un falso positivo histórico (`JPA/Hibernate`) en `frontend/src/i18n/index.ts`, excluido mediante baseline temporal y reescaneado sin hallazgos nuevos. No hay archivos `Información faltante/` rastreados. El inventario del producto frontend contiene solo los nueve SVG Devicon aprobados; las muestras binarias dentro de `.agents/skills`, `.cursor/skills`, `.gemini/antigravity/skills` y `.trae/skills` pertenecen a las skills de autoría, no se publican en `frontend/out/` y se conservan porque sus instrucciones y demos las usan. | Aprobado para medios del producto; recursos de skills inventariados |
+| 4. Rutas locales prohibidas | Búsqueda de `frontend/public/imagenes/` sobre el código fuente. | Cero coincidencias |
+| 5. Medios externos | Las diez URLs registradas en `media.ts`, incluido el CV, responden HTTP 200. | Aprobado |
+| 6. Enlaces publicados | `pnpm build` ejecuta `verify-static-export.mjs`, que comprueba los enlaces permitidos por proyecto y excluye backend/Render y destinos externos de n8n. | Aprobado |
+| 7. Texto provisional | `verify-static-export.mjs` comprueba las rutas exportadas; no se encuentra `PENDIENTE` en `frontend/out/`. | Cero coincidencias |
+| 8. Formulario y CORS | Desde el origen Pages, el preflight respondió 200 con allowlist exacta; el origen ajeno recibió 403 sin `Access-Control-Allow-Origin`. Un envío sintético de aceptación desde el origen Pages respondió 201. | Aprobado |
+| 9. Marquee | Hay nombre visible junto a cada uno de los nueve SVG locales; el build verifica que cada icono pese ≤15 KB. | Aprobado |
+
+**Validaciones locales:** `pnpm lint`, `pnpm typecheck`, `pnpm test:e2e` (10 escenarios), `pnpm build` y `git diff --check`, todas aprobadas. **CI:** check `Lint, types, and static export` aprobado en la PR #70. La huella histórica `JPA/Hibernate` es texto de tecnologías, no una credencial; el informe completo se conserva fuera de Git para no versionar resultados con valores sensibles.
