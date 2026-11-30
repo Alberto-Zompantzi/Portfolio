@@ -272,7 +272,9 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
       aria-labelledby="projects-title"
     >
       <div className={styles.sectionHeading}>
-        <h2 id="projects-title">{text.title}</h2>
+        <h2 id="projects-title">
+          <span aria-hidden="true">🚀</span> {text.title}
+        </h2>
       </div>
 
       {enhanced && (

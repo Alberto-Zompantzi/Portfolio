@@ -1,74 +1,145 @@
-# Portafolio Web de Alberto Zompantzi
+# Alberto Zompantzi · Portafolio
 
-## Qué es y para quién
+Portafolio profesional bilingüe para presentar experiencia, formación y proyectos de software verificables.
 
-Portafolio bilingüe (español e inglés) dirigido a reclutadores y hiring managers. Presenta perfil y proyectos verificables, permite consultar el CV por idioma y enviar mensajes de contacto. El HTML inicial debe ser legible por sistemas ATS sin JavaScript.
+[![Frontend CI](https://github.com/Alberto-Zompantzi/Portfolio/actions/workflows/frontend-ci.yml/badge.svg?branch=main)](https://github.com/Alberto-Zompantzi/Portfolio/actions/workflows/frontend-ci.yml) · [Abrir sitio en producción](https://albertozompantzi-portfolio.pages.dev/) · [English](https://albertozompantzi-portfolio.pages.dev/en/)
 
-## Diagrama de arquitectura
+## En esta guía
 
-El flujo sigue la arquitectura v1.0 y la decisión vigente de ADR-0005: los datos se incorporan durante el build; Pages sirve el sitio estático, el navegador consulta los medios y CV desde ImageKit y envía contactos de forma asíncrona.
+- [Perfil y contenido](#perfil-y-contenido)
+- [Proyectos](#proyectos)
+- [Experiencia de usuario](#experiencia-de-usuario)
+- [Arquitectura](#arquitectura)
+- [Tecnologías](#tecnologías)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Desarrollo local](#desarrollo-local)
+- [Validación](#validación)
+- [Publicación](#publicación)
+- [Documentación del proyecto](#documentación-del-proyecto)
+
+## Perfil y contenido
+
+La página está dirigida a reclutadores y equipos técnicos. El contenido está disponible en español (`/`) e inglés (`/en`) y conserva su lectura inicial sin JavaScript para indexación y sistemas ATS. El CV descargable es únicamente el español.
+
+## Proyectos
+
+El catálogo muestra las fichas técnicas en el HTML inicial y prioriza los proyectos en este orden:
+
+1. **MediFlow** — prototipo para organizar documentos clínicos y revisión humana.
+2. **Tzompcomer B2B** — catálogo de comercio con carrito y operación de productos.
+3. **DivertiKids** — catálogo de actividades, paquetes y reservaciones.
+4. **FinShield AI** — agente RAG con referencias a sus fuentes.
+5. **Automatización editorial con n8n** — flujo personal documentado sin publicar su configuración.
+6. **Sunnyside Boutique**.
+7. **Casa Zompantzi**.
+
+Los enlaces visibles se limitan a repositorios y sitios cuya publicación está verificada en [`PROJECT_VERIFICATION.md`](docs/product/PROJECT_VERIFICATION.md).
+
+## Experiencia de usuario
+
+- Interfaz estática responsive con diseño editorial y Plus Jakarta Sans.
+- Filtros y fichas en modal como mejora progresiva; el contenido completo sigue visible sin JavaScript.
+- Marquee de tecnologías con texto indexable, pausa accesible y soporte para movimiento reducido.
+- Halo multicolor que sigue el puntero en escritorio; se desactiva en táctil y con `prefers-reduced-motion`.
+- Formulario localizado con validación, estados, aviso de privacidad y honeypot solo cliente.
+
+## Arquitectura
 
 ```mermaid
 flowchart LR
-  D["Datos estáticos tipados<br/>frontend/src/data/projects.ts"] -->|"síncrono durante build"| N["Next.js SSG<br/>output: export"]
-  N -->|"archivos estáticos exportados"| P["Cloudflare Pages"]
-  P -->|"HTTP: HTML/CSS/JS"| U["Navegador / ATS"]
-  U -->|"HTTPS GET de MediaAsset y CVs<br/>asíncrono en cliente"| I["ImageKit"]
-  U -->|"POST /api/v1/contactos<br/>asíncrono en cliente; tras submit"| B["Backend existente"]
+  D[Contenido estático tipado] --> N[Next.js · exportación estática]
+  N --> O[frontend/out]
+  O --> P[Cloudflare Pages]
+  P --> V[Navegador y lectores ATS]
+  V --> I[ImageKit · imágenes y CV español]
+  V -->|POST /api/v1/contactos| B[Backend Spring Boot · Render]
 ```
 
-## Estructura del monorepo
+La exportación estática no requiere un runtime de Next.js. `NEXT_PUBLIC_API_BASE_URL` se incorpora durante el build y debe apuntar al servicio backend configurado para el entorno. No es un secreto; no guardes `.env.local` en Git.
 
-- `frontend/`: interfaz web y configuración pública del endpoint de contacto.
-- `backend/`: API de contacto existente (Spring Boot) y su configuración local.
-- `docs/`: brief, requisitos, arquitectura, ADR, modelo de datos y contrato OpenAPI.
+## Tecnologías
 
-## Variables de entorno
+| Área | Tecnologías |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript, CSS Modules |
+| API | Java 21, Spring Boot, Gradle |
+| Persistencia | PostgreSQL |
+| Publicación web | Cloudflare Pages |
+| Medios | ImageKit |
+| Calidad | Biome, TypeScript, Playwright |
 
-Usa los archivos de ejemplo como referencia. Copia cada uno a `.env` local en su carpeta y sustituye valores de desarrollo; no publiques esos archivos.
+## Estructura del repositorio
 
-| Archivo | Variable | Uso |
-| --- | --- | --- |
-| `frontend/.env.example` | `NEXT_PUBLIC_API_BASE_URL` | URL base pública del backend, incorporada al build del frontend. Ejemplo local: `http://localhost:8080`. |
-| `backend/.env.example` | `FRONTEND_ORIGIN` | Origen permitido por CORS. Ejemplo local: `http://localhost:3000`. |
-| `backend/.env.example` | `SPRING_PROFILES_ACTIVE` | Perfil de Spring; el ejemplo activa `dev`. |
-| `backend/.env.example` | `DATABASE_URL` | URL JDBC de PostgreSQL local. |
-| `backend/.env.example` | `DATABASE_USER`, `DATABASE_PASSWORD` | Credenciales locales de base de datos; reemplaza el valor de ejemplo y no las compartas. |
-
-ImageKit entrega los activos mediante URLs públicas HTTPS registradas en el catálogo de medios; el frontend no necesita credenciales de ImageKit.
-
-## Cómo correrlo en local
-
-Requisitos: Node.js compatible con las dependencias del frontend, Java 21 y PostgreSQL local. Desde la raíz, en terminales separadas:
-
-```sh
-# Terminal 1: API (configura backend/.env según backend/.env.example)
-cd backend
-./gradlew bootRun
-
-# Terminal 2: frontend (configura frontend/.env según frontend/.env.example)
-cd frontend
-npm ci
-npm run dev
+```text
+frontend/       Sitio estático, contenido y formulario de contacto
+backend/        API de contacto y persistencia existente
+docs/           Producto, arquitectura, ADR, medios y diseño
+.github/        Integración continua
 ```
 
-En Windows usa `gradlew.bat bootRun`. El frontend actual inicia con Vite en `http://localhost:5173`; configura `FRONTEND_ORIGIN` para ese origen en desarrollo. Los scripts disponibles son `npm run dev`, `npm run build`, `npm run preview` y `npm run lint`. La arquitectura objetivo de despliegue permanece la definida en `docs/architecture/ARCHITECTURE.md` v1.0.
+El backend mantiene su ownership, las rutas y los contratos v1.0 definidos en `docs/api/openapi.yaml` y `docs/architecture/`.
 
-## Documentación
+## Desarrollo local
 
-- [Brief del producto](docs/product/BRIEF.md)
-- [Requisitos del producto](docs/product/PRD.md)
-- [Roadmap](docs/product/ROADMAP.md)
-- [Arquitectura v1.0](docs/architecture/ARCHITECTURE.md)
-- [Modelo de datos](docs/architecture/DATA_MODEL.md)
-- [Flujos](docs/architecture/flows.md)
-- [Contrato API (OpenAPI)](docs/api/openapi.yaml)
-- [Glosario y MediaPolicy](docs/product/GLOSSARY.md)
-- [Riesgos](docs/product/RISKS.md)
-- [ADR 0001: monorepo](docs/architecture/adr/0001-monorepo-structure.md)
-- [ADR 0002: SSG y hosting](docs/architecture/adr/0002-ssg-framework-and-hosting.md)
-- [ADR 0003: medios y CV](docs/architecture/adr/0003-cloud-media-and-cv-storage.md)
-- [ADR 0004: CORS y contrato de contacto](docs/architecture/adr/0004-backend-cors-and-contact-contract.md)
-- [ADR 0005: entrega de medios y CV con ImageKit](docs/architecture/adr/0005-imagekit-media-and-cv-delivery.md)
-- [Inventario de medios publicados](docs/product/MEDIA_ASSETS.md)
-- [HU-10: Puerta de Aceptación](docs/product/PRD.md) (checklist previo a merge a `main`, según PRD y arquitectura).
+**Requisitos:** Node.js 20.9 o posterior, Corepack y pnpm 12.21. Java 21 y PostgreSQL son necesarios si también se ejecuta el backend.
+
+```powershell
+git clone https://github.com/Alberto-Zompantzi/Portfolio.git
+Set-Location Portfolio/frontend
+corepack enable
+pnpm install --frozen-lockfile
+Copy-Item .env.example .env.local
+pnpm dev
+```
+
+El frontend abre en `http://localhost:3000`. Para habilitar el envío local, deja `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080` en `frontend/.env.local` e inicia el servicio backend con sus variables de desarrollo:
+
+```powershell
+Set-Location ../backend
+Copy-Item .env.example .env
+./gradlew.bat bootRun
+```
+
+La API necesita una base de datos PostgreSQL disponible. Consulta [`backend/README.md`](backend/README.md) para su configuración. El sitio y su catálogo pueden revisarse sin iniciar el backend.
+
+## Validación
+
+Desde `frontend/`:
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test:e2e
+pnpm build
+```
+
+`pnpm build` genera `frontend/out` y verifica rutas localizadas, CV, SEO, fichas completas, enlaces aprobados e iconos locales.
+
+## Publicación
+
+Cloudflare Pages sirve la exportación del frontend. Configuración esperada:
+
+| Ajuste | Valor |
+| --- | --- |
+| Directorio raíz | `frontend` |
+| Comando de build | `pnpm build` |
+| Directorio de salida | `out` |
+| Rama de producción | `main` |
+| Variable pública de build | `NEXT_PUBLIC_API_BASE_URL` |
+
+Para publicar una compilación manual con Wrangler, autentícate primero y ejecuta desde `frontend/`:
+
+```powershell
+pnpm build
+pnpm exec wrangler pages deploy out --project-name albertozompantzi-portfolio --branch main
+```
+
+El servicio backend conserva la URL pública actual cuando se migra su fuente a `Portfolio/backend`. El cambio de fuente y la allowlist CORS requieren configurar Render y verificar `FRONTEND_ORIGIN`; los pasos y comprobaciones están en [`docs/ops/render-handoff.md`](docs/ops/render-handoff.md).
+
+## Documentación del proyecto
+
+- [Sistema visual y accesibilidad](DESIGN.md)
+- [Brief](docs/product/BRIEF.md) · [PRD](docs/product/PRD.md) · [Roadmap](docs/product/ROADMAP.md)
+- [Arquitectura](docs/architecture/ARCHITECTURE.md) · [Modelo de datos](docs/architecture/DATA_MODEL.md) · [OpenAPI](docs/api/openapi.yaml)
+- [Inventario de medios](docs/product/MEDIA_ASSETS.md) · [Verificación de proyectos](docs/product/PROJECT_VERIFICATION.md)
+- [Decisiones de arquitectura](docs/architecture/adr/)
