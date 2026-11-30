@@ -11,7 +11,7 @@
 | :-------- | :------------------------------------------------------------------------------- | :----------------------- | :--------------------------------- |
 | **HU-01** | Higiene de Git y carga centralizada de medios externos                           | Must                     | Fila 1, D-02, D-03, D-06, D-07c    |
 | **HU-02** | Rutas prerenderizadas bilingües (`/` y `/en`) legibles sin JS e hidratación base | Must                     | Fila 2, Fila 5a, D-01              |
-| **HU-03** | Perfil, trayectoria y descarga de CV verificable por idioma                      | Must                     | Filas 3a, 4, 7, D-04a, D-06        |
+| **HU-03** | Perfil, trayectoria y descarga del CV en español                                  | Must                     | Filas 3a, 4, 7, D-04a, D-06        |
 | **HU-04** | Catálogo de proyectos y detalle visible en línea sin JS                          | Must                     | Filas 3a, 3b, 5a, 5b, D-04a, D-04b |
 | **HU-05** | Formulario de contacto conectado al `backend/` existente                         | Must                     | Fila 6, D-05                       |
 | **HU-06** | Mejora progresiva: modal interactivo y filtros por Stack y Rol                   | Should                   | Fila 10, Filas 5a, 5b, D-07b       |
@@ -50,12 +50,12 @@
   - **Dado** que se inspecciona el repositorio antes del primer commit o antes de un merge a `main`,
   - **Cuando** se ejecutan `git ls-files`, `git log` y búsqueda sobre el código fuente de `frontend/`,
   - **Entonces** existen cero coincidencias de `frontend/public/imagenes/` en el código y cero archivos de `información faltante/` o binarios no exentos en el árbol o historial,
-  - **Y** únicamente se admiten los archivos locales permitidos por las excepciones explícitas de la Política de medios (`SVGs` del marquee bajo el umbral `PENDIENTE` de `D-07c`, `/favicon.ico` estándar en `frontend/public/` y los dos PDFs del CV en ES/EN si `D-06` define alojarlos en `frontend/public/`).
+  - **Y** únicamente se admiten los archivos locales permitidos por las excepciones explícitas de la Política de medios (`SVGs` del marquee con máximo `15 KB` por archivo conforme a `D-07c`, `/favicon.ico` estándar en `frontend/public/` y el PDF del CV en español si `D-06` define alojarlo en `frontend/public/`).
 - **Escenario 1.4 (Camino feliz — Inicialización limpia del monorepo y migración previa al primer commit):**
   - **Dado** que se cierran `D-02` (sanitización de `Mediflow.png` y `automatización presencial LinkedIn.jpg` con respaldo de originales fuera de Git; originales sin editar nunca subidos) y `D-03` (proveedor de nube e inventario),
   - **Cuando** se inicializa `portfolio/` con estructura `frontend/`, `backend/` y `docs/`,
   - **Entonces** `información faltante/` queda bloqueada en `.gitignore` desde el inicio, `git log` de `portfolio/` no contiene commits heredados de los repositorios anteriores, todas las imágenes previas de `frontend/public/imagenes/` y las nuevas sanitizadas se suben a la nube **antes** del primer commit, y ninguna ruta local de imagen permanece en el código (todas se resuelven vía `media.ts`),
-  - **Y** si `D-06` o `D-07c` permanecen abiertos al momento del primer commit, no se incorpora ningún archivo PDF ni SVG en dicho commit.
+  - **Y** si `D-06` o `D-07c` permanecen abiertos al momento del primer commit, no se incorpora el PDF del CV ni SVG en dicho commit.
 
 ---
 
@@ -89,27 +89,28 @@
 
 ---
 
-### HU-03: Perfil, trayectoria y descarga de CV verificable por idioma
+### HU-03: Perfil, trayectoria y descarga del CV en español
 
 **Como** reclutador técnico o hiring manager,  
-**quiero** leer el resumen profesional, experiencia y formación en el idioma de la ruta y descargar el CV correspondiente,  
+**quiero** leer el resumen profesional, experiencia y formación en el idioma de la ruta y descargar el CV en español desde `/`,
 **para** validar la trayectoria del candidato e incorporarla a mi proceso de selección.
 
-- **Escenario 3.1 (Camino feliz — Contenido de perfil y descarga de CV por idioma):**
-  - **Dado** que el perfil y la trayectoria se extrajeron del CV vigente ES/EN y fueron validados manualmente por Alberto Zompantzi sin añadir hechos no verificados,
+- **Escenario 3.1 (Camino feliz — Contenido de perfil y descarga del CV en español):**
+  - **Dado** que el perfil y la trayectoria se extrajeron del CV vigente en español y fueron validados manualmente por Alberto Zompantzi sin añadir hechos no verificados,
   - **Cuando** el usuario visita `/` y pulsa el enlace de descarga de CV,
-  - **Entonces** descarga o abre el archivo PDF del CV en Español (desde la ubicación definida en `D-06`),
-  - **Y** cuando visita `/en` y pulsa el mismo control, descarga o abre el archivo PDF del CV en Inglés.
+  - **Entonces** descarga o abre el PDF de CV en la ubicación pública definida por `D-06`,
+  - **Y** `/en` no muestra una opción de descarga de CV; no existe un PDF de CV en inglés.
 - **Escenario 3.2 (Caso límite — Layout base provisional con estructura semántica y accesibilidad):**
   - **Dado** que se construye el layout provisional (Fila 4) antes de aplicar `DESIGN.md` (`D-07a`),
   - **Cuando** se renderizan `/` y `/en`,
   - **Entonces** están presentes los elementos semánticos de estructura (`navbar`, `footer`, `hero` y trayectoria de experiencia/formación),
   - **Y** todos los atributos `alt` y `aria-label` están traducidos al idioma de la ruta, sin contenedores de imagen rotos ni textos `PENDIENTE`.
 - **Escenario 3.3 (Caso de error — Enlace estático y verificación de texto seleccionable en CV):**
-  - **Dado** que `D-06` define la ubicación de los dos PDFs del CV (en la nube o en `frontend/public/`),
+  - **Dado** que `D-06` define la URL pública ImageKit del CV en español,
   - **Cuando** se inspecciona el HTML inicial y los archivos PDF antes de aprobar la puerta de aceptación (Fila 8),
   - **Entonces** el control de descarga existe como enlace HTML estándar `<a href>` en el DOM inicial (sin depender de JavaScript),
-  - **Y** si alguno de los dos PDFs carece de texto seleccionable legible por filtros ATS, falla la verificación de `D-06` / Fila 8 y bloquea el merge a `main`.
+  - **Y** `/en` no presenta un enlace ni acción de descarga de CV,
+  - **Y** si el PDF español carece de texto seleccionable legible por filtros ATS, falla la verificación de `D-06` / Fila 8 y bloquea el merge a `main`.
 
 ---
 
@@ -161,19 +162,20 @@
 **para** contactar al candidato sin depender de clientes de correo externos.
 
 - **Escenario 5.1 (Camino feliz — Envío válido al `backend/`):**
-  - **Dado** que el usuario completa los campos requeridos documentados en `D-05` (`nombre`, `email`, `mensaje` — _por verificar_) con formato válido y deja vacío el campo _honeypot_,
+  - **Dado** que el usuario completa los campos requeridos documentados en `D-05` (`nombre`, `email`, `mensaje`) con formato válido y deja vacío el campo _honeypot_ (`asunto` es opcional en el DTO, pero el frontend lo omite conforme a ADR-0004),
   - **Cuando** envía el formulario en `/` o `/en`,
   - **Entonces** la interfaz muestra un estado de carga localizado (contemplando espera por _cold start_),
   - **Y** realiza la petición al endpoint consumido exclusivamente desde variable de entorno (nunca expuesto como enlace visible en la UI),
-  - **Y** al recibir respuesta exitosa del `backend/`, muestra un mensaje de confirmación localizado en el idioma activo (`ES` o `EN`).
+  - **Y** al recibir `201 Created` del `backend/` muestra un mensaje de confirmación localizado en el idioma activo (`ES` o `EN`); el servidor devuelve la entidad creada.
 - **Escenario 5.2a (Caso de error — Validación de formato en cliente):**
-  - **Dado** que el usuario intenta enviar campos obligatorios documentados en `D-05` vacíos o un correo electrónico con formato inválido,
+  - **Dado** que el usuario intenta enviar campos obligatorios documentados en `D-05` vacíos, compuestos solo por espacios o con un correo electrónico de formato inválido,
   - **Cuando** pulsa el botón de envío,
   - **Entonces** la validación en cliente detiene el envío antes de invocar al `backend/` y muestra mensajes de error localizados en el idioma activo (`ES` o `EN`).
 - **Escenario 5.2b (Caso de error — Fallo de servidor o petición de red al `backend/`):**
   - **Dado** que el formulario supera la validación en cliente y envía la petición al endpoint configurado,
   - **Cuando** el `backend/` responde con error HTTP o falla la petición de red,
   - **Entonces** la interfaz detiene el estado de carga y muestra un mensaje de error localizado en el idioma activo (`ES` o `EN`).
+  - Las respuestas HTTP observadas para este contrato son `400 Bad Request` por JSON mal formado o validación, `415 Unsupported Media Type` por tipo de contenido incompatible y `500 Internal Server Error` por fallos inesperados; el backend no define un sobre de error personalizado.
 - **Escenario 5.3a (Caso límite — Origen CORS permitido y configuración limpia sin tocar lógica de negocio):**
   - **Dado** que los orígenes permitidos se definen por variable de entorno en `backend/` (solo configuración),
   - **Cuando** se realiza un envío válido del formulario desde un origen registrado en dicha variable,
@@ -230,7 +232,7 @@
 **para** identificar las tecnologías tanto visualmente como mediante lectura automatizada.
 
 - **Escenario 7.1 (Camino feliz — Iconos a color + texto plano indexable):**
-  - **Dado** que se seleccionó la fuente de iconos con licencia open-source verificada en `D-07c`,
+  - **Dado** que se seleccionó Devicon `v2.16.0` (MIT) para iconos de marcas de tecnologías conforme a `D-07c`,
   - **Cuando** se renderiza la barra de tecnologías en `/` o `/en`,
   - **Entonces** cada tecnología muestra su icono de marca a color acompañado obligatoriamente de su nombre en texto plano indexable en el HTML inicial.
 - **Escenario 7.2 (Caso límite — Pausa por interacción y respeto a `prefers-reduced-motion`):**
@@ -239,7 +241,7 @@
   - **Entonces** la animación se pausa para permitir la lectura,
   - **Y** cuando el sistema tiene activo `prefers-reduced-motion: reduce`, el marquee respeta dicha preferencia desactivando el desplazamiento continuo.
 - **Escenario 7.3 (Caso de error — Archivo SVG local que excede el umbral permitido):**
-  - **Dado** que se incorpora un icono SVG local para el marquee cuyo tamaño supera el umbral definido en `D-07c` (`PENDIENTE`),
+  - **Dado** que se incorpora un icono SVG local para el marquee cuyo tamaño supera el máximo aprobado de `15 KB` por archivo en `D-07c`,
   - **Cuando** se ejecuta la verificación de puerta de aceptación (Fila 8),
   - **Entonces** la verificación falla y bloquea el merge a `main` hasta reducir el archivo o alojarlo externamente.
 
@@ -254,7 +256,7 @@
 - **Escenario 8.1 (Camino feliz — Respuesta fluida en escritorio):**
   - **Dado** que el usuario accede desde un dispositivo de escritorio (no táctil) y sin preferencia de movimiento reducido,
   - **Cuando** desplaza el cursor sobre la ventana,
-  - **Entonces** el fondo actualiza su efecto visual usando propiedades aceleradas por GPU (`transform`/`opacity`) cumpliendo los umbrales de FPS/LCP y el dispositivo de referencia definidos en `D-07d` (`PENDIENTE`), sin bloquear la interacción con el contenido.
+  - **Entonces** el fondo actualiza su efecto visual usando propiedades aceleradas por GPU (`transform`/`opacity`) a `>= 60 FPS` en el perfil de escritorio de 60 Hz; LCP se mantiene `<= 2.5 s` al percentil 75 en perfiles móvil y escritorio conforme a `D-07d`, sin bloquear la interacción con el contenido.
 - **Escenario 8.2 (Caso límite — Dispositivos táctiles y `prefers-reduced-motion`):**
   - **Dado** que el usuario accede desde un dispositivo táctil o tiene activo `prefers-reduced-motion: reduce`,
   - **Cuando** carga `/` o `/en`,
@@ -304,14 +306,14 @@
   - **Cuando** se ejecuta la verificación previa al merge a `main`,
   - **Entonces** se comprueban con éxito todos los criterios siguientes:
     1. HTML inicial sin JS de `/` y `/en` con todos los campos clave de la Métrica 1 (**nombre, rol profesional, resumen de perfil, experiencia/formación, stack tecnológico, títulos/descripciones de proyectos y enlaces**) y detalle completo de proyectos visible sin mecanismos de ocultamiento.
-    2. Descarga correcta del CV correspondiente por ruta (`/` -> ES, `/en` -> EN) y verificación de texto seleccionable en ambos PDFs.
+    2. `/` contiene un enlace HTML al CV ES publicado en ImageKit con HTTP 200 y texto seleccionable; `/en` no presenta enlace ni acción de descarga de CV.
     3. Escaneo de secretos con `gitleaks` antes del merge a `main`; `git ls-files` y `git log` con cero binarios no exentos y cero archivos de `información faltante/`.
     4. Búsqueda en el código fuente con cero coincidencias de `frontend/public/imagenes/`.
     5. Respuesta HTTP `200` en todas las URLs externas configuradas en `frontend/src/config/media.ts`.
     6. Enlaces visibles en la UI estrictamente conformes a la matriz del Brief (sin enlaces a backend/Render y sin enlaces externos en n8n).
     7. Cero ocurrencias del texto `PENDIENTE` en la UI.
     8. Envío real del formulario de contacto y configuración CORS verificados contra el dominio final de producción.
-    9. Tras integrar el Bloque B, presencia de texto plano indexable junto a cada icono del marquee y verificación de que cada SVG pesa ≤ umbral D-07c (PENDIENTE; SUPUESTO <= 15 KB).
+    9. Tras integrar el Bloque B, presencia de texto plano indexable junto a cada icono del marquee y verificación de que cada SVG local pesa `<= 15 KB` (D-07c aprobado).
 - **Escenario 10.2 (Caso de error — Incumplimiento de cualquier criterio de puerta):**
   - **Dado** que cualquiera de los puntos de verificación anteriores falla durante la revisión previa al merge,
   - **Cuando** se evalúa la rama candidata,
@@ -332,9 +334,9 @@
 
 | Categoría                               | Requisito medible                                                                                                                                                                                                                                                                                                                                                                                                                                    | Cómo se verifica                                                                                                                                               | Prioridad |
 | :-------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------- |
-| **Rendimiento**                         | Puntuación de rendimiento en Lighthouse $\ge 90/100$, First Contentful Paint (FCP) $\le 1.8\text{ s}$ y Cumulative Layout Shift (CLS) $\le 0.05$ (`SUPUESTO`) en `/` y `/en` bajo perfil móvil 4G; animaciones del fondo reactivo limitadas exclusivamente a propiedades compuestas por GPU (`transform`, `opacity`) y peso de cada SVG en la marquesina $\le$ umbral definido en `D-07c` (`PENDIENTE`; `SUPUESTO`: $\le 15\text{ KB}$ por archivo). | Auditoría con Lighthouse CLI en `/` y `/en`, inspección de estilos CSS/JS para propiedades animadas y comprobación de tamaño de archivos SVG tras el build.    | Must      |
+| **Rendimiento**                         | Puntuación de rendimiento en Lighthouse $\ge 90/100$, First Contentful Paint (FCP) $\le 1.8\text{ s}$ y Cumulative Layout Shift (CLS) $\le 0.05$ (`SUPUESTO`) en `/` y `/en` bajo perfil móvil 4G; animaciones del fondo reactivo limitadas exclusivamente a propiedades compuestas por GPU (`transform`, `opacity`) y peso de cada SVG en la marquesina $\le 15\text{ KB}$ (D-07c aprobado). D-07d fija `>= 60 FPS` en escritorio de 60 Hz y LCP `<= 2.5 s` al percentil 75 en móvil/escritorio. | Cinco auditorías Lighthouse CLI por ruta en perfiles móvil y escritorio, percentil 75 de LCP, inspección de estilos CSS/JS, captura FPS de 10 s con Chrome DevTools Performance y revisión del tamaño SVG tras el build. | Must |
 | **Rendimiento (tolerancia de red)**     | Tiempo máximo de espera (`timeout`) configurado en el cliente HTTP del formulario $\ge 35\text{ s}$ (`SUPUESTO`) para absorber el arranque en frío (_cold start_) del `backend/` existente (`D-05`), manteniendo visible el estado de carga localizado sin bloquear la interfaz.                                                                                                                                                                     | Prueba automatizada con respuesta simulada de $30\text{ s}$ y prueba manual contra la instancia del `backend/` tras periodo de inactividad.                    | Must      |
-| **Disponibilidad**                      | $100\%$ del contenido crítico (perfil, enlaces `<a href>` a CV ES/EN, catálogo completo con detalle en línea sin ocultamiento y formulario) entregado en el HTML estático inicial (`SSR_STATIC`) con HTTP `200`, conservando $100\%$ de legibilidad ante indisponibilidad de la nube de medios (`D-03`), caída del `backend/` (`D-05`) o error de hidratación (`HYDRATION_FAILED`).                                                                  | Inspección con `curl -s` y navegación con JavaScript deshabilitado, bloqueo de dominio de medios en DevTools y simulación de fallo en script cliente.          | Must      |
+| **Disponibilidad**                      | $100\%$ del contenido crítico (perfil, enlace `<a href>` al CV ES en `/`, catálogo completo con detalle en línea sin ocultamiento y formulario) entregado en el HTML estático inicial (`SSR_STATIC`) con HTTP `200`, conservando $100\%$ de legibilidad ante indisponibilidad de la nube de medios (`D-03`), caída del `backend/` (`D-05`) o error de hidratación (`HYDRATION_FAILED`). `/en` no presenta enlace ni acción de descarga de CV. | Inspección con `curl -s` y navegación con JavaScript deshabilitado, bloqueo de dominio de medios en DevTools y simulación de fallo en script cliente. | Must |
 | **Seguridad**                           | $0$ secretos, tokens, URLs internas no autorizadas ni binarios no exentos en el árbol activo o historial de Git (`git ls-files` y `git log`), y $0$ referencias en código fuente a `frontend/public/imagenes/` o `información faltante/`.                                                                                                                                                                                                            | Ejecución de `git ls-files`, revisión de `git log`, búsqueda textual en el repositorio y escaneo con `gitleaks` previo a cada merge a `main`.                  | Must      |
 | **Seguridad (CORS y anti-spam)**        | $100\%$ de las peticiones `POST` del formulario dirigidas a la URL leída desde variable de entorno, aceptando únicamente el origen CORS del dominio final de producción (`D-01`) y descartando en cliente ($0$ peticiones HTTP salientes) envíos donde el campo trampa (_honeypot_) contenga $\ge 1$ carácter.                                                                                                                                       | Prueba unitaria/E2E rellenando el campo trampa y verificación real de cabecera `Origin` y CORS contra el dominio final de producción (`HU-10` punto 8).        | Must      |
 | **Privacidad**                          | $0$ cookies de rastreo de terceros, $0$ almacenamiento persistente en `localStorage`/`sessionStorage` de datos personales ingresados en el formulario, $0$ datos personales volcados a `console.log` y $1$ nota explícita de privacidad visible junto al formulario en `/` y `/en`.                                                                                                                                                                  | Inspección de almacenamiento y cookies en DevTools, revisión estática de llamadas `console.*` y verificación visual en ambas rutas de idioma.                  | Must      |

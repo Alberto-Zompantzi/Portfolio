@@ -13,3 +13,5 @@ spring:
     properties:
       hibernate:
         format_sql: true
+cors:
+  frontend-origin: ${FRONTEND_ORIGIN:https://albertozompantzi-portfolio.pages.dev}

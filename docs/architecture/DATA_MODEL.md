@@ -9,7 +9,7 @@
 
 El portafolio no introduce una base de datos nueva ni persistencia en cliente. El contenido canónico vive en módulos TypeScript tipados y versionados en `frontend/`; el build deriva de ellos las rutas estáticas `/` (`Locale` `es`) y `/en` (`Locale` `en`). El estado del formulario y sus valores existen solo en memoria durante la interacción.
 
-Los contactos se persisten únicamente en la tabla existente `contactos` del `backend/`. El frontend envía por `POST /api/v1/contactos` solo `{ nombre, email, mensaje }`, conforme a ADR-0004 y `ContactoRequest`. `HoneypotField` y `Locale` son solo cliente; no se guardan en navegador ni se envían. Cloudflare R2 aloja los medios y CV referenciados por sus URL, no es una base de datos del catálogo.
+Los contactos se persisten únicamente en la tabla existente `contactos` del `backend/`. `ContactoDTO` acepta `nombre`, `email`, `asunto` y `mensaje`; requiere los tres campos salvo `asunto`, que es opcional. El frontend envía por `POST /api/v1/contactos` solo `{ nombre, email, mensaje }`, conforme a ADR-0004 y `ContactoRequest`. `HoneypotField` y `Locale` son solo cliente; no se guardan en navegador ni se envían. ImageKit entrega los medios y CV referenciados por sus URL públicas; no es una base de datos del catálogo.
 
 ## 2. Esquemas TypeScript canónicos de `frontend/`
 
@@ -39,15 +39,13 @@ export interface CvAsset {
   ariaLabel: string;
 }
 
-export type CvCatalog = LocalizedRecord<CvAsset>;
-
 export interface MediaCatalog {
   assets: MediaAsset[];
-  cv: CvCatalog;
+  cv: CvAsset;
 }
 ```
 
-`MediaAsset` sigue los campos de `GLOSSARY.md`. `visualFallback` es obligatorio; su tipo y detalle de implementación permanecen **PENDIENTE** según `GLOSSARY.md` y `ARCHITECTURE.md` §4. `CvAsset` representa el registro conceptual por idioma y el texto localizado del enlace; la forma concreta del registro continúa **PENDIENTE**. Las URLs finales de medios y CV desde Cloudflare R2 son **PENDIENTE** en D-03/D-06. Las URL publicadas deberán ser HTTPS y verificadas antes de producción.
+`MediaAsset` sigue los campos de `GLOSSARY.md`. `visualFallback` es obligatorio; su tipo y detalle de implementación permanecen **PENDIENTE** según `GLOSSARY.md` y `ARCHITECTURE.md` §4. `CvAsset` es un registro único del PDF en español y su etiqueta; no se selecciona por `Locale`. Solo la ruta `/` consume el registro. `/en` no muestra una opción de CV. La URL publicada en ImageKit se registra en `docs/product/MEDIA_ASSETS.md` y debe ser HTTPS con disponibilidad y texto seleccionable verificados.
 
 ### Proyectos — `frontend/src/data/projects.ts`
 
@@ -79,7 +77,7 @@ export interface Project {
 export type ProjectCatalog = Project[];
 ```
 
-Los nombres y tipos reflejan `GLOSSARY.md`. `visibilityRule` describe una regla de presentación derivada de `repoUrl`, `liveUrl` y las confirmaciones D-04a/D-04b; una URL `null` suprime su enlace correspondiente y la regla no puede habilitar una URL ausente. La visibilidad confirmada sigue sujeta a D-04a/D-04b. `stackTags` y `roleTags` usan taxonomías **PENDIENTE** en D-07b. Cuando `repoUrl === null` y `liveUrl === null` (caso Automatización n8n), `architecture` debe contener una cadena no vacía en `es` y `en`.
+Los nombres y tipos reflejan `GLOSSARY.md`. `visibilityRule` describe una regla de presentación derivada de `repoUrl`, `liveUrl` y las confirmaciones D-04a/D-04b; una URL `null` suprime su enlace correspondiente y la regla no puede habilitar una URL ausente. La visibilidad confirmada sigue sujeta a D-04a/D-04b. `stackTags` usa las claves D-07b `frontend_ui`, `backend_api`, `ai_rag`, `data_storage`, `cloud_devops` y `automation_integrations`; `roleTags` usa `frontend_development`, `backend_development`, `full_stack_development`, `ai_rag_engineering`, `qa_testing`, `project_leadership_management`, `ui_ux_seo`, `cloud_devops_deployment` y `workflow_automation_integration`. Los nombres concretos de tecnologías permanecen en la descripción de Stack. Cuando `repoUrl === null` y `liveUrl === null` (caso Automatización n8n), `architecture` debe contener una cadena no vacía en `es` y `en`.
 
 ### Diccionarios bilingües — `frontend/src/data/messages.ts`
 
@@ -104,11 +102,11 @@ Estas son las claves mínimas obligatorias de presentación para ES/EN. El tipo 
 
 Las siguientes invariantes deben poder comprobarse antes del deploy:
 
-1. **Paridad bilingüe:** `es` y `en` tienen el 100 % de las mismas claves y estructuras para todo `LocalizedRecord<T>`, incluidos `Project.locales`, `MediaAsset.alt`, `CvCatalog` y `MessageCatalog`. El tipado común se valida con `tsc --noEmit` (configuración estricta); TypeScript detecta claves faltantes o adicionales en literales tipados.
+1. **Paridad bilingüe:** `es` y `en` tienen el 100 % de las mismas claves y estructuras para todo `LocalizedRecord<T>`, incluidos `Project.locales`, `MediaAsset.alt` y `MessageCatalog`. `CvAsset` es una única referencia al PDF español y no forma parte de `LocalizedRecord<T>`. El tipado común se valida con `tsc --noEmit` (configuración estricta); TypeScript detecta claves faltantes o adicionales en literales tipados.
 2. **Automatización n8n:** si `repoUrl` y `liveUrl` son `null`, `locales.es.architecture` y `locales.en.architecture` deben ser no nulas y no vacías. Por ser una condición entre campos, se verifica mediante validación de datos/build además del tipo.
 3. **Sin marcadores ni destinos de backend:** ningún campo de texto o URL en los datos compilados contiene la subcadena `PENDIENTE` ni apunta a dominios de `backend/`/Render. Esta regla aplica a los datos publicados; los estados pendientes descritos en este documento son metadatos documentales.
 4. **Referencias de medios:** toda `Project.mediaId` no nula debe existir como `id` único en el registro `assets` de `media.ts`.
-5. **Peso de SVG de marquesina:** cada SVG debe respetar el umbral D-07c, actualmente **PENDIENTE**. Para preparar la validación se conserva el **SUPUESTO** de `PRD.md`: `<= 15 KB` por archivo. El supuesto no cierra D-07c.
+5. **Peso de SVG de marquesina:** cada SVG local debe pesar `<= 15 KB`, umbral aprobado para D-07c y verificable en build/AcceptanceGate. La fuente de iconos de marca aprobada es Devicon `v2.16.0`; `stackTags` y `roleTags` usan las taxonomías D-07b documentadas en el esquema de proyectos.
 
 `tsc --noEmit` cubre las incompatibilidades estructurales de tipos, pero las invariantes dependientes de valores (arquitectura requerida, referencias, contenido prohibido y peso de archivos) necesitan validaciones de datos o artefactos en build/AcceptanceGate según corresponda.
 
@@ -121,8 +119,8 @@ Esquema observado en `backend/src/main/java/com/alberto/portfolio/persistence/en
 | `id` | `Long` | `@Id`; `@GeneratedValue(strategy = GenerationType.IDENTITY)` (autoincremental/identidad). | Generado por persistencia/BD; no pertenece a `ContactoRequest`. |
 | `nombre` | `String` | `@Column(nullable = false)`. En `ContactoDTO`: `@NotBlank`. | Enviado por `ContactoRequest.nombre`; el backend lo valida y persiste. |
 | `email` | `String` | `@Column(nullable = false)`. En `ContactoDTO`: `@NotBlank` y `@Email`. | Enviado por `ContactoRequest.email`; el backend lo valida y persiste. |
-| `asunto` | `String` | Sin anotación de columna ni validación observada en `ContactoDTO`. | El frontend lo omite del payload por decisión de ADR-0004; al no proporcionarse, queda `null` en la entidad/respuesta. |
+| `asunto` | `String` | Sin anotación de columna ni validación observada en `ContactoDTO`; opcional en el DTO. | El DTO permite recibirlo, pero el frontend lo omite por decisión de ADR-0004; si no se proporciona, queda `null` en la entidad/respuesta. |
 | `mensaje` | `String` | `@Column(nullable = false, columnDefinition = "TEXT")`. En `ContactoDTO`: `@NotBlank`. | Enviado por `ContactoRequest.mensaje`; el backend lo valida y persiste. |
-| `fechaRegistro` | `LocalDateTime` | Sin anotación de columna observada; `@PrePersist` ejecuta `onCreate()` y asigna `LocalDateTime.now()`. | Asignado por el callback JPA antes de persistir, no enviado por `ContactoRequest`; la respuesta OpenAPI lo serializa como `date-time` sin zona horaria. |
+| `fechaRegistro` | `LocalDateTime` | Sin anotación de columna observada; `@PrePersist` ejecuta `onCreate()` y asigna `LocalDateTime.now()`. | Asignado por el callback JPA antes de persistir, no enviado por `ContactoRequest`; la respuesta OpenAPI lo serializa como fecha-hora local ISO-8601 sin zona ni offset. |
 
-La entidad está mapeada como `@Entity` a `@Table(name = "contactos")`. `ContactoDTO` es el DTO de entrada, no una tabla: sus campos son `nombre`, `email`, `asunto` y `mensaje`; conforme a OpenAPI/ADR-0004 el request del frontend requiere solo `nombre`, `email` y `mensaje`. `ContactoCreatedResponse` describe la entidad devuelta e incluye `id`, `nombre`, `email`, `mensaje`, `fechaRegistro` y `asunto` nullable. No se atribuyen aquí restricciones físicas o anotaciones JPA no observadas en `Contacto.java`.
+La entidad está mapeada como `@Entity` a `@Table(name = "contactos")`. `ContactoDTO` es el DTO de entrada, no una tabla: aplica `@NotBlank` a `nombre`, `email` y `mensaje`, además de `@Email` a `email`; no declara longitudes máximas ni restricciones de validación para `asunto`. El request que consume el frontend requiere solo `nombre`, `email` y `mensaje` conforme a ADR-0004, aunque el DTO permite el campo opcional `asunto`. `ContactoCreatedResponse` describe la entidad devuelta e incluye `id`, `nombre`, `email`, `asunto` nullable, `mensaje` y `fechaRegistro`. El controlador responde `201 Created` con la entidad guardada; errores de validación se responden con `400 Bad Request`, tipo de contenido no soportado con `415 Unsupported Media Type` y errores inesperados con `500 Internal Server Error`, usando el manejo predeterminado de Spring Boot sin `@ControllerAdvice` personalizado. Estos estados se verificaron en el código local; no se realizó una llamada a un servidor en ejecución. No se atribuyen aquí restricciones físicas o anotaciones JPA no observadas en `Contacto.java`.

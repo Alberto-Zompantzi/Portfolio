@@ -1,12 +1,12 @@
 # Arquitectura del Sistema — Portafolio Bilingüe
 
 - **Versión:** v1.0
-- **Estado:** Congelado (Baseline v1.0)
+- **Estado:** Contratos v1.0 congelados; proveedor externo de medios actualizado por ADR-0005 sin cambios de contrato
 - **Fecha:** 2026-11-19
 
 ## 1. Arquitectura general y flujo de datos
 
-**Decisión.** El proceso de build de Next.js con `output: 'export'` genera las rutas estáticas `/` (Locale `es`) y `/en` (Locale `en`). Cloudflare Pages entrega esos archivos estáticos. El navegador carga los MediaAsset y PDFs de CV por HTTPS desde Cloudflare R2, y cuando el usuario envía el formulario, el cliente llama de forma asíncrona al Backend existente. El build no llama al Backend ni a R2 para enviar formularios.
+**Decisión.** El proceso de build de Next.js con `output: 'export'` genera las rutas estáticas `/` (Locale `es`) y `/en` (Locale `en`). Cloudflare Pages entrega esos archivos estáticos. El navegador carga los MediaAsset y el PDF del CV por HTTPS desde ImageKit, y cuando el usuario envía el formulario, el cliente llama de forma asíncrona al Backend existente. El build no llama al Backend ni a ImageKit para enviar formularios.
 
 **Por qué.** Esta distribución aplica los ADR aceptados, mantiene el HTML inicial disponible para ATS sin JavaScript y limita las interacciones de contacto a la ejecución del cliente.
 
@@ -15,16 +15,16 @@ flowchart LR
   D["Datos estáticos tipados<br/>frontend/src/data/projects.ts"] -->|"síncrono durante build"| N["Next.js SSG<br/>output: export"]
   N -->|"archivos estáticos exportados"| P["Cloudflare Pages"]
   P -->|"HTTP: HTML/CSS/JS"| U["Navegador / ATS"]
-  U -->|"HTTPS GET de MediaAsset y CVs<br/>asíncrono en cliente"| R["Cloudflare R2"]
+  U -->|"HTTPS GET de MediaAsset y CV<br/>asíncrono en cliente"| I["ImageKit"]
   U -->|"POST /api/v1/contactos<br/>asíncrono en cliente; tras submit"| B["Backend existente"]
 ```
 
 Flujos:
 
-- **Estáticos en build:** los datos versionados de proyectos se incorporan al HTML exportado. La generación de `/` y `/en` es local al build; no supone una llamada de red a Backend ni a Cloudflare R2.
+- **Estáticos en build:** los datos versionados de proyectos se incorporan al HTML exportado. La generación de `/` y `/en` es local al build; no supone una llamada de red a Backend ni a ImageKit.
 - **Entrega estática:** Cloudflare Pages sirve la exportación de Next.js. El HTML debe incluir el perfil y las Ficha técnica en línea completas, visibles sin JavaScript.
 - **Asíncronos en cliente:** el navegador obtiene medios y CV desde las URLs HTTPS configuradas en `frontend/src/config/media.ts`; el formulario de contacto envía un POST al Backend. Los estados de carga, éxito y error del formulario pertenecen al cliente.
-- **Host final:** `PENDIENTE` en D-01 (propuesto: `albertozompantzi-portfolio.pages.dev`; no confirmado por ADR-0002 ni ROADMAP).
+- **Host final y origen canónico:** `https://albertozompantzi-portfolio.pages.dev` (confirmado por el propietario; D-01 cerrado). Cloudflare Pages sirve las rutas estáticas `/` y `/en` generadas por Next.js `output: 'export'`.
 
 ## 2. Ownership por servicio/componente
 
@@ -36,8 +36,8 @@ Flujos:
 | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Datos tipados del catálogo y contenido bilingüe incorporados al build                                             | Frontend SSG/Cliente                                           |
 | Generación de las rutas `/` y `/en`, HTML inicial, metadatos y ProgressiveEnhancement en el navegador             | Frontend SSG/Cliente                                           |
-| `media.ts`: registro central de URLs de MediaAsset y textos `alt` por Locale; registro/selección de CV por idioma | Frontend SSG/Cliente                                           |
-| Aprovisionamiento del bucket y subida de activos sanitizados a R2                                                 | Alberto Zompantzi / proceso manual (D-03/D-06 PENDIENTE)       |
+| `media.ts`: registro central de URLs de MediaAsset y textos `alt` por Locale; referencia única al CV en español | Frontend SSG/Cliente                                           |
+| Gestión del catálogo público de medios y CV en ImageKit                                                        | Alberto Zompantzi / proceso manual (D-03 completado; inventario en `MEDIA_ASSETS.md`) |
 | Sanitización de capturas antes de subirlas                                                                        | Alberto Zompantzi / proceso manual (D-02)                      |
 | Aplicación de la regla de visibilidad de enlaces                                                                  | Frontend SSG/Cliente, según D-04a/D-04b                        |
 | Configuración CORS para el origen desplegado                                                                      | Backend existente (variable `FRONTEND_ORIGIN`, ADR-0004) |
@@ -45,34 +45,34 @@ Flujos:
 | Validación cliente, HoneypotField, estados localizados y llamada HTTP de contacto                                 | Frontend SSG/Cliente                                           |
 | Recepción del DTO `ContactoDTO`, validaciones declaradas en DTO, guardado y respuesta de contacto                 | Backend existente                                              |
 | Persistencia de `Contacto` mediante repositorio existente                                                         | Backend existente                                              |
-| Almacenamiento y entrega HTTPS de MediaAsset sanitizados y PDFs de CV                                             | Cloudflare R2                                                  |
+| Almacenamiento y entrega HTTPS de MediaAsset sanitizados y del PDF del CV en español                              | ImageKit                                                       |
 | Alojamiento y entrega de los archivos estáticos exportados                                                        | Cloudflare Pages                                               |
 
 **Qué NO hace cada componente**
 
-- **Frontend SSG/Cliente:** no persiste contactos; no valida ni aplica CORS en el servidor; no sube activos a R2 durante la navegación; no incluye CMS ni base de datos nueva. HoneypotField no protege contra POST directo al endpoint.
-- **Backend existente:** no sirve el sitio estático ni los medios/CVs; no define contenido del catálogo; no implementa rate-limiting (excluido); no se atribuye la validación del HoneypotField, que es solo cliente.
-- **Cloudflare R2:** no genera HTML ni procesa formularios; no administra el catálogo ni transforma la respuesta del Backend.
+- **Frontend SSG/Cliente:** no persiste contactos; no valida ni aplica CORS en el servidor; no sube activos a ImageKit durante la navegación; no incluye CMS ni base de datos nueva. HoneypotField no protege contra POST directo al endpoint.
+- **Backend existente:** no sirve el sitio estático ni los medios/CV; no define contenido del catálogo; no implementa rate-limiting (excluido); no se atribuye la validación del HoneypotField, que es solo cliente.
+- **ImageKit:** entrega medios y aplica las transformaciones configuradas en sus URLs; no genera HTML ni procesa formularios, no administra el catálogo de proyectos ni transforma la respuesta del Backend.
 - **Cloudflare Pages:** no ejecuta lógica de servidor de Next.js ni es el Backend de contacto; entrega los archivos estáticos exportados.
 
 ## 3. Endpoints externos
 
-**Decisión.** El cliente usará `NEXT_PUBLIC_API_BASE_URL`, incorporada en build por `output: 'export'`, como URL base del Backend y concatenará la ruta relativa documentada abajo. El host del Backend permanece PENDIENTE. ADR-0004 cierra D-05 arquitectónicamente: el frontend envía únicamente `nombre`, `email` y `mensaje`; `asunto` se omite porque es opcional en `ContactoDTO`. Durante Bloque A, el wildcard CORS se sustituirá por allowlist externalizada mediante `FRONTEND_ORIGIN`, sin alterar la lógica del controlador ni la entidad. El dominio Pages permanece PENDIENTE según ADR-0002.
+**Decisión.** El cliente usará `NEXT_PUBLIC_API_BASE_URL`, incorporada en build por `output: 'export'`, como URL base del Backend y concatenará la ruta relativa documentada abajo. El host de la API de producción no está confirmado. El contrato D-05 se verificó en el código local: el DTO requiere `nombre`, `email` y `mensaje`, acepta `asunto` opcional, y el frontend envía únicamente los tres campos requeridos conforme a ADR-0004. Durante Bloque A, el wildcard CORS debe sustituirse por allowlist externalizada mediante `FRONTEND_ORIGIN`, sin alterar la lógica del controlador ni la entidad; esa configuración aún no está implementada en el backend revisado. El dominio Pages se confirma en ADR-0002.
 
 **Por qué.** Se utiliza el controlador existente en `backend/` sin añadir endpoints ni alterar su lógica. La variable se sustituye durante build; un cambio de backend/origen para Preview o producción requiere configurar el entorno correspondiente y generar un nuevo build. No es un secreto.
 
 ### `POST /api/v1/contactos`
 
-- **URL absoluta:** `{NEXT_PUBLIC_API_BASE_URL}/api/v1/contactos` (host base PENDIENTE).
-- **Headers de petición:** `Content-Type: application/json`. En petición cross-origin el navegador envía el Origin de la página; el dominio final permanece `PENDIENTE` (propuesto: `https://albertozompantzi-portfolio.pages.dev`).
+- **URL absoluta:** `{NEXT_PUBLIC_API_BASE_URL}/api/v1/contactos` (host de API de producción aún por confirmar).
+- **Headers de petición:** `Content-Type: application/json`. En petición cross-origin el navegador envía el Origin de la página; el origen de producción confirmado es `https://albertozompantzi-portfolio.pages.dev`. Su configuración en `FRONTEND_ORIGIN` sigue pendiente de implementación en Bloque A.
 - **CORS y decisión vinculante (ADR-0004):** el código local inspeccionado declara `@CrossOrigin(origins = "*")` y `application.yml` no muestra una variable CORS. Durante Bloque A se sustituirá el wildcard por configuración externalizada con `FRONTEND_ORIGIN`; el backend aceptará únicamente el origen configurado y rechazará los no listados. Configurar `FRONTEND_ORIGIN` en el entorno del backend antes de probar producción es requisito operativo; HU-10 punto 8 valida envío y CORS contra el dominio final.
-- **Request JSON** del frontend (payload `ContactSubmission`; omite `asunto`):
+- **Request JSON** del frontend (payload `ContactSubmission`; `ContactoDTO` también acepta `asunto` opcional, que el frontend omite):
 
 ```json
 {
-  "nombre": "Alberto Zompantzi",
-  "email": "alberto@example.com",
-  "mensaje": "Me gustaría conversar sobre una oportunidad."
+  "nombre": "Alex Ejemplo",
+  "email": "alex@example.test",
+  "mensaje": "Hola, me gustaría ponerme en contacto."
 }
 ```
 
@@ -81,20 +81,20 @@ Flujos:
 ```json
 {
   "id": 1,
-  "nombre": "Alberto Zompantzi",
-  "email": "alberto@example.com",
+  "nombre": "Alex Ejemplo",
+  "email": "alex@example.test",
   "asunto": null,
-  "mensaje": "Me gustaría conversar sobre una oportunidad.",
+  "mensaje": "Hola, me gustaría ponerme en contacto.",
   "fechaRegistro": "2026-11-19T12:30:00"
 }
 ```
 
-- **Validaciones observadas en código local, pendientes de verificación externa** (`backend/src/main/java/com/alberto/portfolio/dtos/ContactoDTO.java`): `nombre` y `mensaje` tienen `@NotBlank`; `email` tiene `@NotBlank` y `@Email`; `asunto` no tiene anotación y el frontend lo omite por ADR-0004. La respuesta de error 400 en runtime permanece **PENDIENTE**. ROADMAP conserva D-05 como registro de desbloqueo, pero su contrato arquitectónico queda resuelto por ADR-0004. El código citado está presente en el árbol local de esta edición, pero no formó parte del paquete revisado por el auditor externo. No se encontró manejo de error global propio en los archivos revisados.
-- **Otros estados:** respuestas de errores de persistencia/servidor PENDIENTE; el controlador no declara esos contratos.
+- **Validaciones observadas en código local** (`backend/src/main/java/com/alberto/portfolio/dtos/ContactoDTO.java`): `nombre`, `email` y `mensaje` tienen `@NotBlank`; `email` también tiene `@Email`; `asunto` no tiene restricciones Bean Validation ni longitud máxima declarada. `@NotBlank` rechaza valores nulos, vacíos o compuestos solo por espacios. Se verificó el mapeo de `400 Bad Request` para JSON mal formado o fallos de validación; el `201 Created` devuelve la entidad persistida. `415 Unsupported Media Type` aplica a tipos de contenido incompatibles y fallos no controlados producen `500 Internal Server Error`. El backend no define `@ControllerAdvice`; estos errores usan el manejo predeterminado de Spring Boot. La documentación se verificó contra el código fuente local; no se realizó una llamada a una instancia en ejecución.
+- **CORS observado:** `ContactoController` declara `@CrossOrigin(origins = "*")`; no se encontró configuración `FRONTEND_ORIGIN` en `application.yml`. La allowlist de ADR-0004 es una decisión pendiente de implementación, no el comportamiento actual. Este ticket no modifica backend.
 
 ## 4. Contratos internos y fronteras
 
-**Decisión.** Los datos estáticos se tipan y resuelven en build; `media.ts` relaciona MediaAsset con URLs de R2; el formulario transforma los campos definidos por el producto en el payload de `ContactSubmission`, con esquema vinculante `{ nombre: string, email: string, mensaje: string }` según ADR-0004. `ContactoDTO` local se describe en la sección 3. La forma definitiva del contenido de proyectos y la implementación de `visualFallback` siguen pendientes donde GLOSSARY las marca como propuesta.
+**Decisión.** Los datos estáticos se tipan y resuelven en build; `media.ts` relaciona MediaAsset y CV con URLs públicas de ImageKit; el formulario transforma los campos definidos por el producto en el payload de `ContactSubmission`, con esquema `{ nombre: string, email: string, mensaje: string }` según ADR-0004. Este payload frontend es un subconjunto del DTO: el backend también acepta `asunto` opcional. `ContactoDTO` local se describe en la sección 3. La forma definitiva del contenido de proyectos y la implementación de `visualFallback` siguen pendientes donde GLOSSARY las marca como propuesta.
 
 **Por qué.** Los contratos hacen explícito qué cruza cada frontera, sin introducir CMS, una base de datos nueva ni capacidades no presentes.
 
@@ -144,14 +144,14 @@ Ejemplo JSON válido con campos según el esquema conceptual; las taxonomías si
 
 Este ejemplo ilustra estructura y no afirma un proyecto real ni valores aprobados. `visibilityRule` es una regla de presentación: cada botón/enlace solo se renderiza si su URL correspondiente no es `null`, sujeto a las confirmaciones D-04a/D-04b.
 
-### Frontend → Cloudflare R2 vía `media.ts`
+### Frontend → ImageKit vía `media.ts`
 
-El Glosario define conceptualmente `MediaAsset` como recurso visual con `id`, `url`, `alt` por Locale y `visualFallback`. El PDF de CV no es `MediaAsset`; su registro es una referencia URL por `Locale` y un texto/`aria-label` localizado del enlace, con esquema concreto PENDIENTE. Las URLs definitivas y la implementación de fallback siguen PENDIENTE.
+El Glosario define conceptualmente `MediaAsset` como recurso visual con `id`, `url`, `alt` por Locale y `visualFallback`. El PDF de CV no es `MediaAsset`; su registro es una única referencia URL para el CV en español con su texto/`aria-label`. Solo la ruta `es` (`/`) muestra el enlace; `/en` no ofrece opción de CV. Las URLs verificadas se registran en `docs/product/MEDIA_ASSETS.md`; la implementación de fallback sigue PENDIENTE.
 
 ```json
 {
   "id": "profile",
-  "url": "https://<bucket-publico-pendiente>.r2.dev/profile.webp",
+  "url": "https://ik.imagekit.io/<imagekit_id>/Portfolio/profile.webp",
   "alt": {
     "es": "Retrato de perfil",
     "en": "Profile portrait"
@@ -160,7 +160,7 @@ El Glosario define conceptualmente `MediaAsset` como recurso visual con `id`, `u
 }
 ```
 
-URL ilustrativa no desplegable: el dominio público del bucket y las rutas deben concretarse en D-03/D-06. `visualFallback` es obligatorio según GLOSSARY; su tipo/configuración concreta permanece PENDIENTE. Navegación: el cliente realiza GET HTTPS al recurso; no existe aquí un endpoint de escritura/subida definido para el navegador.
+URL ilustrativa: el endpoint y el ID de ImageKit deben corresponder a la cuenta elegida y las rutas al inventario aprobado; no se incluyen claves privadas. `visualFallback` es obligatorio según GLOSSARY; su tipo/configuración concreta permanece PENDIENTE. Navegación: el cliente realiza GET HTTPS al recurso; no existe aquí un endpoint de escritura/subida definido para el navegador.
 
 ### Frontend → Backend existente
 
@@ -168,9 +168,9 @@ Frontera `ContactSubmission` según ADR-0004: `payload` contiene únicamente `no
 
 ```json
 {
-  "nombre": "Alberto Zompantzi",
-  "email": "alberto@example.com",
-  "mensaje": "Me gustaría conversar sobre una oportunidad."
+  "nombre": "Alex Ejemplo",
+  "email": "alex@example.test",
+  "mensaje": "Hola, me gustaría ponerme en contacto."
 }
 ```
 
@@ -179,7 +179,7 @@ La respuesta de éxito corresponde a la entidad `Contacto` descrita en la secci�
 ### Puntos de coherencia de ownership
 
 - Cloudflare Pages es dueño de entregar archivos estáticos; Frontend SSG/Cliente es dueño de generarlos.
-- Cloudflare R2 es dueño del almacenamiento/entrega de objetos; Frontend SSG/Cliente es dueño del registro `media.ts` y de solicitar los objetos.
+- ImageKit es dueño del almacenamiento y la entrega pública de objetos; Frontend SSG/Cliente es dueño del registro `media.ts` y de solicitar los objetos.
 - Backend existente es dueño de validar el DTO declarado y persistir el contacto; Frontend SSG/Cliente es dueño de la validación de formato cliente, del HoneypotField y de presentar estados de interacción.
 
 ## 5. Respuesta canónica y reglas de campos derivados
@@ -194,9 +194,9 @@ La respuesta de éxito corresponde a la entidad `Contacto` descrita en la secci�
 | Visibilidad de enlaces del proyecto | `visibilityRule`, `repoUrl`, `liveUrl` y matriz de D-04a/D-04b | `repoUrl == null` o `liveUrl == null` impide renderizar su enlace correspondiente; la regla de publicación no puede habilitar una URL ausente. Las confirmaciones de visibilidad de repositorios siguen pendientes en D-04a/D-04b.                                                                                                                                                                                                                                                                                                  | `visibilityRule` es una regla de presentación derivada de la nulidad/presencia de `repoUrl` y `liveUrl` y de las confirmaciones D-04a/D-04b; si una URL es `null`, se suprime su botón/enlace en UI. |
 | Texto alternativo de activo         | `MediaAsset.alt`                                               | Seleccionar `alt[Locale]` según ruta.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | No duplicar el `alt` localizado en cada proyecto; referenciar el activo por `mediaId`.                                                                                                                                                                                                                                     |
 | Fallback visual                     | `MediaAsset.visualFallback`                                    | `visualFallback` es obligatorio según GLOSSARY; activarlo solo en cliente hidratado si falla la carga, según HU-01. Implementación PENDIENTE.                                                                                                                                                                                                                                                                                                                                                                  | No persistir el resultado del error ni duplicar el fallback en datos de proyecto.                                                                                                                                                                                                                                          |
-| PDF de CV                           | Registro de URLs en `media.ts` y Locale                        | Seleccionar el PDF ES para `es` y el PDF EN para `en`; las URLs y ubicación definitivas siguen PENDIENTE en D-06.                                                                                                                                                                                                                                                                                                                                                                                              | No guardar una selección de CV aparte del Locale activo.                                                                                                                                                                                                                                                                   |
+| PDF de CV                           | Referencia única en `media.ts`                                  | Mostrar el enlace al CV ES solo en `/`; `/en` no ofrece control ni enlace de descarga de CV. URL y texto seleccionable verificados en D-06.                                                                                                                                                                                                                                                                                                                                                                    | No derivar una URL de CV inglés ni mostrar una descarga en `/en`.                                                                                                                                                                                                                                                         |
 | Estado/valores del formulario       | Campos del formulario y `ContactFormStatus`                    | Limpiar valores tras `SUCCESS`; conservarlos en `ERROR_VALIDATION` y `ERROR_NETWORK`. `SUCCESS` es final; un nuevo envío requiere recarga o reinicio explícito a `IDLE`.                                                                                                                                                                                                                                                                                                                                       | No guardar datos personales en `localStorage`, `sessionStorage`, cookies ni consola. No incluir `honeypot` o `locale` en el payload HTTP.                                                                                                                                                                                  |
-| Modo del fondo                      | Estado táctil, `prefers-reduced-motion` y errores del script   | Tras `HYDRATED`, `STATIC_TOUCH` tiene prioridad sobre `STATIC_REDUCED_MOTION`, con dispositivo táctil detectado mediante `matchMedia('(pointer: coarse)')` sobre el puntero primario (un equipo táctil con ratón puede clasificarse como no táctil); si no aplica ninguno, pasar a `INTERACTIVE_POINTER` e iniciar el efecto. Error de inicialización o actualización en ese estado lleva a `STATIC_FALLBACK`. En el MVP no se reevalúa `prefers-reduced-motion` en runtime; se evalúa al entrar al recorrido. | No persistir el modo: evaluarlo en cada carga/hidratación y no reevaluar preferencias en runtime durante el MVP. Umbrales de rendimiento PENDIENTE en D-07d.                                                                                                                                                               |
+| Modo del fondo                      | Estado táctil, `prefers-reduced-motion` y errores del script   | Tras `HYDRATED`, `STATIC_TOUCH` tiene prioridad sobre `STATIC_REDUCED_MOTION`, con dispositivo táctil detectado mediante `matchMedia('(pointer: coarse)')` sobre el puntero primario (un equipo táctil con ratón puede clasificarse como no táctil); si no aplica ninguno, pasar a `INTERACTIVE_POINTER` e iniciar el efecto. Error de inicialización o actualización en ese estado lleva a `STATIC_FALLBACK`. En el MVP no se reevalúa `prefers-reduced-motion` en runtime; se evalúa al entrar al recorrido. | No persistir el modo: evaluarlo en cada carga/hidratación y no reevaluar preferencias en runtime durante el MVP. D-07d fija >= 60 FPS en escritorio 60 Hz y LCP <= 2.5 s al percentil 75 por perfil móvil/escritorio.                                                                                                                                                               |
 
 ## 6. Máquina de estados
 
@@ -234,7 +234,7 @@ La respuesta de éxito corresponde a la entidad `Contacto` descrita en la secci�
 | --------------------- | ------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `HYDRATED`            | `matchMedia('(pointer: coarse)').matches`                                      | `STATIC_TOUCH`          | Sin elemento animado ni listeners de puntero.                                                                          |
 | `HYDRATED`            | `(pointer: coarse)` no coincide y `prefers-reduced-motion: reduce`             | `STATIC_REDUCED_MOTION` | Sin elemento animado ni listeners de puntero.                                                                          |
-| `HYDRATED`            | `(pointer: coarse)` no coincide y `prefers-reduced-motion: reduce` no coincide | `INTERACTIVE_POINTER`   | Se inicia el efecto y el fondo sigue el puntero; solo se animan `transform`/`opacity`, con parámetros D-07d PENDIENTE. |
+| `HYDRATED`            | `(pointer: coarse)` no coincide y `prefers-reduced-motion: reduce` no coincide | `INTERACTIVE_POINTER`   | Se inicia el efecto y el fondo sigue el puntero; solo se animan `transform`/`opacity`, bajo el umbral D-07d de >= 60 FPS en escritorio 60 Hz. |
 | `INTERACTIVE_POINTER` | Error al inicializar o actualizar el efecto                                    | `STATIC_FALLBACK`       | Limpia el efecto y listeners; interfaz queda estática.                                                                 |
 
 ## 7. Enums del dominio y tipos internos
@@ -261,14 +261,14 @@ La respuesta de éxito corresponde a la entidad `Contacto` descrita en la secci�
 | Tipo interno de error (no enum de dominio) | `NETWORK_ERROR`         | Fallo de red sin respuesta utilizable.                                                      | Adaptador HTTP del Frontend.                               |
 | Tipo interno de error (no enum de dominio) | `TIMEOUT`               | Venció el timeout configurado.                                                              | Adaptador HTTP del Frontend.                               |
 | Tipo interno de error (no enum de dominio) | `CORS_OR_NETWORK_ERROR` | Fallo indistinguible de CORS/red en navegador.                                              | Adaptador HTTP del Frontend.                               |
-| `BackgroundMode`                           | `INTERACTIVE_POINTER`   | Seguimiento del cursor en escritorio, con `transform`/`opacity`; umbrales D-07d PENDIENTE.  | Evaluador del fondo en cliente tras `HYDRATED`.            |
+| `BackgroundMode`                           | `INTERACTIVE_POINTER`   | Seguimiento del cursor en escritorio, con `transform`/`opacity`; >= 60 FPS en pantalla de 60 Hz conforme a D-07d.  | Evaluador del fondo en cliente tras `HYDRATED`.            |
 | `BackgroundMode`                           | `STATIC_REDUCED_MOTION` | Fondo desactivado por `prefers-reduced-motion: reduce`, sin elemento animado ni listeners.  | Evaluador del fondo en cliente.                            |
 | `BackgroundMode`                           | `STATIC_TOUCH`          | Fondo desactivado en dispositivo táctil, sin elemento animado ni listeners.                 | Evaluador del fondo en cliente.                            |
 | `BackgroundMode`                           | `STATIC_FALLBACK`       | Fondo desactivado tras error de inicialización o ejecución.                                 | Controlador del fondo al capturar error.                   |
 
 ## 8. Reglas de negocio configurables
 
-**Decisión.** Solo se configura mediante variables de entorno lo documentado en la tabla. `NEXT_PUBLIC_API_BASE_URL` se incorpora en build. ADR-0004 resuelve CORS como configuración externalizada `FRONTEND_ORIGIN` durante Bloque A, sin cambios de lógica de negocio; se admite solo ese origen y se rechazan los no listados. Los umbrales de D-07c/D-07d se mantienen explícitamente pendientes junto con los supuestos del PRD.
+**Decisión.** Solo se configura mediante variables de entorno lo documentado en la tabla. `NEXT_PUBLIC_API_BASE_URL` se incorpora en build. ADR-0004 resuelve CORS como configuración externalizada `FRONTEND_ORIGIN` durante Bloque A, sin cambios de lógica de negocio; se admite solo ese origen y se rechazan los no listados. D-07c queda acordado: Devicon `v2.16.0` (MIT) para iconos de marcas de tecnologías y máximo de `15 KB` por SVG local. D-07d fija `>= 60 FPS` en escritorio 60 Hz y LCP `<= 2.5 s` al percentil 75 móvil/escritorio, con perfiles responsive sin modelo específico.
 
 **Por qué.** Se conserva la configuración ya documentada y se evita presentar como contrato existente una variable que no aparece en el backend inspeccionado.
 
@@ -277,8 +277,8 @@ La respuesta de éxito corresponde a la entidad `Contacto` descrita en la secci�
 | URL base del endpoint de contacto (rutas de sección 3 concatenadas)                              | `NEXT_PUBLIC_API_BASE_URL`                                                     | Frontend SSG/Cliente                  | Sin valor por defecto confirmado; debe configurarse por entorno.                                                                                                                           | Público: requerido por el navegador, no es secreto.                                                     |
 | Dominio/origen permitido para CORS                                                               | `FRONTEND_ORIGIN`                                            | Backend existente                     | Se configura antes de probar producción; no se admite wildcard y se rechazan otros orígenes.                  | Privado como configuración de servidor (el origen no es secreto); nunca se expone como secreto cliente. |
 | Timeout de petición del formulario para ColdStart                                                | Mecanismo/nombre de variable PENDIENTE                                         | Frontend SSG/Cliente                  | **SUPUESTO PRD:** cota mínima `>= 35 s`. Valor de implementación PENDIENTE. Prueba de vencimiento propuesta como prueba E2E/unitaria; aún no forma parte de las 9 comprobaciones de HU-10. | Público si se incorpora al bundle cliente; no contiene secreto.                                         |
-| Umbral de peso por SVG de marquesina (D-07c)                                                     | Nombre de variable **PENDIENTE**; mecanismo de configuración también PENDIENTE | Frontend/build y puerta de aceptación | **PENDIENTE D-07c; SUPUESTO PRD:** `<= 15 KB` por archivo.                                                                                                                                 | Público/no secreto; se aplica a archivos y verificación de build.                                       |
-| Parámetros del fondo reactivo (D-07d), incluidos umbrales de FPS/LCP y dispositivo de referencia | Nombre de variable **PENDIENTE**; mecanismo de configuración también PENDIENTE | Frontend SSG/Cliente                  | **PENDIENTE D-07d:** PRD no fija valores SUPUESTO para estos umbrales; solo exige `transform`/`opacity` acelerados por GPU y respuesta estable.                                            | Público/no secreto si son parámetros cliente.                                                           |
+| Fuente de iconos y umbral de peso por SVG de marquesina (D-07c)                                  | No aplica; verificar versión/fuente y tamaño en build/puerta de aceptación      | Frontend/build y puerta de aceptación | **Aprobado:** Devicon `v2.16.0` (MIT) para marcas de tecnologías y `<= 15 KB` por archivo SVG local. Las marcas pertenecen a sus titulares.                                                    | Público/no secreto; aplica a archivos y verificación de build.                                           |
+| Parámetros del fondo reactivo (D-07d), incluidos umbrales de FPS/LCP y dispositivo de referencia | No aplica; son criterios de aceptación, no parámetros de entorno | Frontend SSG/Cliente | `>= 60 FPS` en escritorio 60 Hz; LCP `<= 2.5 s` al percentil 75 por perfil móvil/escritorio. Referencia responsive: 360 × 800, 768 × 1024 y 1280 × 800 en Chromium estable; puntero fino/60 Hz para FPS. | Público/no secreto; se validan en aceptación. |
 
 ## 9. Flujo del formulario de contacto e invariantes
 
@@ -303,28 +303,27 @@ El mapeo de respuestas HTTP se define en una única tabla canónica en la secci�
 
 **Decisión.** El modelo de contenido persistido consiste únicamente en módulos TypeScript estáticos versionados dentro de `frontend/`. `frontend/src/data/projects.ts` mantiene el catálogo de proyectos con campos compartidos y contenido localizado `es`/`en`, conforme al contrato conceptual de `Project` y `LocalizedProjectContent` descrito en las secciones 4 y 5. `frontend/src/config/media.ts` es el catálogo central de `MediaAsset`, con identificador, URL externa, textos alternativos por Locale y referencia de fallback visual. Perfil, experiencia y formación residen en módulos canónicos de datos tipados del frontend; los textos de interfaz en diccionarios `es`/`en` con tipo compartido para exigir paridad estructural. Las rutas concretas de los módulos siguen PENDIENTE de organización del frontend; no se añade almacén de datos.
 
-No existe base de datos propia del portafolio ni persistencia de envíos en frontend. El formulario conserva sus valores y estado solo en memoria durante la interacción y envía al Backend existente el payload `{ nombre, email, mensaje }` descrito en sección 3 y fijado por ADR-0004. No se guardan datos personales en almacenamiento del navegador. En build se derivan las rutas `/` y `/en`, HTML, metadatos SEO, textos según Locale y enlaces de descarga según idioma. En cliente/runtime se derivan el estado del formulario, la selección de contenido por ruta, filtros y presentación interactiva, `alt` por Locale, modo del fondo reactivo y fallbacks ante error de carga. Estos derivados no son fuentes canónicas ni se persisten.
+No existe base de datos propia del portafolio ni persistencia de envíos en frontend. El formulario conserva sus valores y estado solo en memoria durante la interacción y envía al Backend existente el payload `{ nombre, email, mensaje }` descrito en sección 3 y fijado por ADR-0004. No se guardan datos personales en almacenamiento del navegador. En build se derivan las rutas `/` y `/en`, HTML, metadatos SEO, textos según Locale y el enlace al CV español solo en `/`. En cliente/runtime se derivan el estado del formulario, la selección de contenido por ruta, filtros y presentación interactiva, `alt` por Locale, modo del fondo reactivo y fallbacks ante error de carga. Estos derivados no son fuentes canónicas ni se persisten.
 
 **Por qué.** Los módulos tipados constituyen una fuente revisable en Git y alimentan la exportación estática bilingüe del ADR-0002. Mantener efímero el formulario satisface los requisitos de privacidad y evita introducir un CMS, una base de datos o almacenamiento adicional.
 
-## 11. Almacenamiento externo y convención de claves
+## 11. Entrega externa de medios y convención de rutas
 
-**Decisión.** Cloudflare R2 se utiliza como bucket público de solo lectura para capturas sanitizadas y PDFs de CV, según ADR-0003. Las rutas siguientes son convenciones recomendadas dentro de un único bucket; el nombre del bucket, dominio público y URLs finales siguen PENDIENTE en D-03/D-06 hasta la subida y verificación:
+**Decisión.** ImageKit es el proveedor único de almacenamiento y entrega HTTPS para imágenes sanitizadas, identidad visual, imágenes Open Graph y CV, según ADR-0005. Los activos se organizan en la carpeta `Portfolio/` de la Media Library. Las URLs concretas y los MIME verificados se registran en `docs/product/MEDIA_ASSETS.md`; no se guardan credenciales de ImageKit en el frontend ni en Git.
 
-| Uso                            | Clave recomendada                            | Content-Type                                   |
-| ------------------------------ | -------------------------------------------- | ---------------------------------------------- |
-| Captura sanitizada de proyecto | `projects/<slug>/<asset-id>.<version>.<ext>` | `image/webp` o `image/png`, según formato real |
-| CV español                     | `cv/es/<nombre>.<version>.pdf`               | `application/pdf`                              |
-| CV inglés                      | `cv/en/<nombre>.<version>.pdf`               | `application/pdf`                              |
-| Foto de perfil                 | `profile/<nombre>.<version>.<ext>`           | `image/webp` o `image/png`, según formato real |
-| Logo                           | `brand/<nombre>.<version>.<ext>`             | MIME según formato real                        |
-| Open Graph                     | `og/<locale>/<nombre>.<version>.<ext>`       | MIME según formato real                        |
+| Uso                            | Ruta recomendada en ImageKit                 | Content-Type esperado                        |
+| ------------------------------ | -------------------------------------------- | -------------------------------------------- |
+| Captura sanitizada de proyecto | `Portfolio/<asset-id>.<ext>`                 | MIME verificado de la URL final              |
+| CV en español                  | `Portfolio/<nombre>.pdf`                      | `application/pdf`                             |
+| Foto de perfil                 | `Portfolio/<nombre>.<ext>`                    | MIME verificado de la URL final              |
+| Logo                           | `Portfolio/<nombre>.<ext>`                    | MIME verificado de la URL final              |
+| Open Graph                     | `Portfolio/<nombre>.<ext>`                    | MIME verificado de la URL final              |
 
-El peso máximo de imágenes permanece `PENDIENTE` en D-03; el umbral de SVG es `PENDIENTE` en D-07c (PRD incluye `SUPUESTO: <= 15 KB`). La puerta HU-10/build puede verificar el umbral SVG una vez definido; la decisión corresponde a D-07c. Las capturas deben estar sanitizadas antes de subirlas (D-03); los originales crudos permanecen fuera de Git y no se publican. `media.ts` registra las URLs públicas HTTPS verificadas, los textos `alt` ES/EN y la referencia al fallback visual. Las rutas con versión permiten cacheo de larga duración e inmutable (por ejemplo, `Cache-Control: public, max-age=31536000, immutable`) cuando el objeto es inmutable; una actualización se publica bajo una clave nueva y se cambia la URL en `media.ts`. No se recomienda cacheo inmutable para claves que se sobrescriban. Se exige servir el tipo MIME correcto; no se deduce el Content-Type de la extensión únicamente. Las URLs de producción y confirmación HTTP 200 son PENDIENTE hasta cerrar D-03/D-06. Se propone verificar `Content-Type` y `Cache-Control` junto con HTTP 200 como prueba E2E adicional; no forma parte de las 9 comprobaciones vigentes de HU-10. La verificación del umbral SVG corresponde a la puerta HU-10/build después de que D-07c lo defina.
+El umbral de SVG local es `<= 15 KB` conforme a D-07c y se verifica en la puerta HU-10/build. La fuente aprobada para marcas tecnológicas es Devicon `v2.16.0` (MIT), respetando las políticas de marca de sus titulares. Las capturas deben estar sanitizadas antes de subirlas (D-03); los originales crudos permanecen fuera de Git y no se publican. `media.ts` registra las URLs públicas HTTPS verificadas, los textos `alt` ES/EN y la referencia al fallback visual. ImageKit puede optimizar o convertir el formato de salida; cuando un requisito fija MIME, se fuerza el formato en la URL y se vuelve a verificar la respuesta HTTP. No se asume que la extensión del nombre por sí sola determine el `Content-Type`. Las URLs de las capturas sanitizadas, el logo, la foto de perfil y el CV español responden HTTP 200 con MIME documentado en el inventario. D-03 y D-06 están completados; el umbral SVG sigue sujeto a D-07c.
 
-MediaPolicy exige cero binarios no exentos en Git y cero archivos en `frontend/public/imagenes/`; los medios se solicitan desde R2 y los únicos binarios exentos son los expresamente permitidos por dicha política. La Puerta de Aceptación HU-10 comprueba `git ls-files` y `git log` contra esta política.
+MediaPolicy exige cero binarios no exentos en Git y cero archivos en `frontend/public/imagenes/`; los medios se solicitan desde ImageKit y los únicos binarios exentos son los expresamente permitidos por dicha política. La Puerta de Aceptación HU-10 comprueba `git ls-files` y `git log` contra esta política.
 
-**Por qué.** R2 permite servir medios sin acoplarlos al build ni inflar el historial del monorepo. Las claves versionadas hacen coherente el cacheo de objetos públicos con la actualización controlada de sus referencias.
+**Por qué.** ImageKit permite cargar activos desde su Media Library y servirlos mediante URLs HTTPS con optimización bajo demanda sin acoplarlos al build ni inflar el historial del monorepo. Las URLs se mantienen centralizadas en `media.ts`; cualquier cambio de archivo, transformación o URL debe volver a pasar la comprobación de disponibilidad y MIME.
 
 ## 12. Manejo de errores, timeouts, reintentos y fallbacks
 
@@ -335,8 +334,8 @@ MediaPolicy exige cero binarios no exentos en Git y cero archivos en `frontend/p
 | Envío sin JavaScript o `HYDRATION_FAILED`        | Prueba del HTML inicial confirma `method="post"`, ausencia de `action` y botón submit deshabilitado; `<noscript>` expone `contact.noscript`.          | Sin envío con JavaScript deshabilitado; cualquier submit habilitado usa método POST y nunca añade datos a la URL.              | Se conserva la página y los datos no se filtran por URL.                                                                                                                                        |
 | Cold start o caída de `backend/`                 | El POST no completa antes del timeout, falla la red o devuelve HTTP de error.                                                                         | Timeout cliente `>= 35 s` (`SUPUESTO` del PRD). Sin reintento automático; el usuario puede reintentar.                         | Termina el estado de carga, muestra error localizado y conserva la página y el HTML estático. La caída del Backend no afecta perfil, catálogo ni CV enlazados.                                  |
 | Rechazo CORS                                     | El navegador impide que JavaScript lea la respuesta; se observa como fallo de red en cliente. No siempre permite distinguirlo de otros fallos de red. | Se aplica el timeout del POST; no hay reintento automático. Reintento manual tras corregir el origen en backend/configuración. | Estado `ERROR_NETWORK` y mensaje localizado genérico; el contenido y los enlaces estáticos permanecen disponibles.                                                                              |
-| Error HTTP/red al cargar imagen R2 (MediaAsset)  | Evento `error` del recurso o fallo HTTP observado por navegador.                                                                                      | No se bloquea el renderizado esperando la imagen. No se define reintento de descarga en aplicación.                            | El HTML conserva texto y `alt`; con cliente hidratado se activa el `visualFallback` configurado. Si no hay fallback disponible, el contenido textual permanece legible y no se oculta la ficha. |
-| PDF de CV R2 no disponible (404/403)             | Comprobación HTTP en HU-10 puntos 2/5, antes de merge; no es verificación runtime.                                                                    | Sin fallback runtime ni reintento definido; riesgo de indisponibilidad en nube aceptado.                                       | El enlace es estático y puede quedar roto hasta la siguiente comprobación/corrección. HU-10 verifica HTTP 200 antes de merge.                                                                   |
+| Error HTTP/red al cargar imagen de ImageKit (MediaAsset) | Evento `error` del recurso o fallo HTTP observado por navegador.                                                                               | No se bloquea el renderizado esperando la imagen. No se define reintento de descarga en aplicación.                            | El HTML conserva texto y `alt`; con cliente hidratado se activa el `visualFallback` configurado. Si no hay fallback disponible, el contenido textual permanece legible y no se oculta la ficha. |
+| PDF de CV ImageKit no disponible (404/403)        | Comprobación HTTP en HU-10 puntos 2/5, antes de merge; no es verificación runtime.                                                                    | Sin fallback runtime ni reintento definido; riesgo de indisponibilidad en nube aceptado.                                       | El enlace es estático y puede quedar roto hasta la siguiente comprobación/corrección. HU-10 verifica HTTP 200 antes de merge.                                                                   |
 | `HYDRATION_FAILED`                               | Excepción de hidratación JavaScript tras recibir HTML estático.                                                                                       | Sin reintento automático de hidratación.                                                                                       | DOM inicial íntegro y visible; filtros/modal y otras mejoras cliente pueden no estar disponibles. El recorrido estático con detalle en línea sigue legible.                                     |
 | Excepción del fondo reactivo → `STATIC_FALLBACK` | Error al inicializar o actualizar el efecto.                                                                                                          | Sin reintento; se detiene el efecto y se limpian sus listeners.                                                                | Fondo estático, sin elemento animado ni listeners de puntero activos; contenido y navegación permanecen íntegros.                                                                               |
 
@@ -350,17 +349,17 @@ MediaPolicy exige cero binarios no exentos en Git y cero archivos en `frontend/p
 | --------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Frontend SSG/Cliente              | Next.js, TypeScript, React; `output: 'export'`     | Rutas `/` (ES) y `/en` (EN); HTML prerenderizado con contenido y fichas en línea; módulos tipados de contenido; navegación entre idiomas; mejora progresiva; formulario conectado al Backend; selección de CV; manejo de fallos. | Sin servidor SSR dinámico ni APIs de servidor Next.js; sin CMS ni persistencia propia. HTML y fichas deben seguir legibles sin JavaScript. |
 | Backend existente                 | Servicio y herramientas ya presentes en `backend/` | Recibir el DTO de contacto, validarlo y persistirlo según el contrato existente; configuración CORS para origen desplegado según decisión D-05.                                                                                  | No modificar lógica de negocio ni añadir rate-limiting para el MVP; no servir el frontend ni medios.                                       |
-| Cloudflare R2                     | Bucket público con acceso HTTPS de lectura         | Capturas sanitizadas y PDFs ES/EN con Content-Type correcto; URLs verificadas referenciadas desde `media.ts`.                                                                                                                    | No subir originales crudos ni binarios no exentos a Git; URLs finales PENDIENTE en D-03/D-06.                                              |
+| ImageKit                          | Media Library y CDN con URLs públicas HTTPS        | Capturas sanitizadas, logo, foto de perfil y PDF compartido ES/EN con Content-Type correcto; URLs verificadas en `MEDIA_ASSETS.md` y posteriormente en `media.ts`.                                                                | No subir originales crudos ni binarios no exentos a Git.                                                                                |
 | Cloudflare Pages                  | Hosting estático                                   | Publicar la exportación de Next.js y el preview del Walking Skeleton.                                                                                                                                                            | No ejecutar lógica de servidor Next.js ni asumir rol de Backend.                                                                           |
 | AcceptanceGate (ejecución manual) | Checklist HU-10                                    | Alberto Zompantzi ejecuta las 9 comprobaciones antes de cada merge a `main`, según PRD/ROADMAP.                                                                                                                                  | Monorepo con `frontend/`, `backend/`, `docs/`; excluir `Información faltante/` y cumplir MediaPolicy.                                      |
 
-Orden: seguir explícitamente los Pasos 3–5 y Bloques A/B del ROADMAP. En Bloque A, retirar `localhost` y reconfigurar CORS al dominio final antes del primer merge, una vez cerrado D-05. ADR-0004 resuelve la alineación entre el requisito de allowlist del PRD y Won't 17: el cambio se limita a configuración CORS. En Bloque A se aplica `FRONTEND_ORIGIN` y se valida HU-10 punto 8. Después, ejecutar Bloque B en su orden aprobado: identidad, SEO, modal/filtros, marquee y fondo; si el bloque se recorta, comenzar por el elemento 5 y continuar en orden inverso. El alcance y orden restante siguen ROADMAP. HU-10 punto 3 exige gitleaks antes de cada merge a `main`; el punto 9 verifica también que cada SVG pese ≤ umbral D-07c (PENDIENTE; SUPUESTO ≤ 15 KB).
+Orden: seguir explícitamente los Pasos 3–5 y Bloques A/B del ROADMAP. En Bloque A, retirar `localhost` y reconfigurar CORS al dominio final antes del primer merge, una vez cerrado D-05. ADR-0004 resuelve la alineación entre el requisito de allowlist del PRD y Won't 17: el cambio se limita a configuración CORS. En Bloque A se aplica `FRONTEND_ORIGIN` y se valida HU-10 punto 8. Después, ejecutar Bloque B en su orden aprobado: identidad, SEO, modal/filtros, marquee y fondo; si el bloque se recorta, comenzar por el elemento 5 y continuar en orden inverso. El alcance y orden restante siguen ROADMAP. HU-10 punto 3 exige gitleaks antes de cada merge a `main`; el punto 9 verifica también que cada SVG local pese `<= 15 KB` conforme a D-07c.
 
 **Por qué.** La secuencia establece una entrega comprobable temprana con Tzompcomer, limita el acoplamiento entre despliegues y hace que HU-10 funcione como puerta técnica repetible de calidad y privacidad.
 
 ## 14. Contrato mínimo de errores HTTP
 
-**Decisión.** La capa de presentación clasifica el resultado HTTP y muestra mensajes ES/EN; no expone el cuerpo de error del Backend como texto de interfaz. El contrato observado para éxito es `201 Created` con la entidad `Contacto`. Para errores, los documentos y el código inspeccionado no definen una estructura JSON propia uniforme del Backend. Por ello, la capa cliente normaliza los errores a esta estructura interna (no es un contrato de respuesta que se atribuya al Backend):
+**Decisión.** La capa de presentación clasifica el resultado HTTP y muestra mensajes ES/EN; no expone el cuerpo de error del Backend como texto de interfaz. El contrato observado para éxito es `201 Created` con la entidad `Contacto`. En el código local se observan `400 Bad Request` por JSON mal formado o validación, `415 Unsupported Media Type` por tipo de contenido incompatible y `500 Internal Server Error` por errores no controlados. No hay `@ControllerAdvice` propio; Spring Boot genera el cuerpo de error predeterminado. La forma de error no es un sobre de aplicación personalizado y los detalles incluidos dependen de la configuración estándar de Spring. Por ello, la capa cliente normaliza los errores a esta estructura interna (no es un contrato de respuesta que se atribuya al Backend):
 
 ```json
 {
@@ -384,34 +383,35 @@ Estos son tipos internos de presentación, no enums de dominio. `code` es uno de
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | 2xx                                         | Éxito; detener carga                                                                                                                    | Confirmación localizada y estado `SUCCESS`. No exigir parsear un cuerpo de error.                         |
 | 3xx                                         | La política cliente debe fijarse como `fetch` con `redirect: 'error'`; el rechazo se clasifica `NETWORK_ERROR` sin estado HTTP legible. | Error localizado genérico.                                                                                |
-| 400                                         | `HTTP_ERROR`, estado 400                                                                                                                | Error localizado genérico; no asumir esquema de validación del Backend.                                   |
+| 400                                         | `HTTP_ERROR`, estado 400                                                                                                                | Error localizado genérico; no asumir un esquema de validación propio del Backend.                          |
+| 415                                         | `HTTP_ERROR`, estado 415                                                                                                                | Error localizado genérico por tipo de contenido no compatible.                                           |
 | 401, 403 o rechazo CORS                     | Si se recibe HTTP 401/403, `HTTP_ERROR`; si el navegador bloquea CORS, `CORS_OR_NETWORK_ERROR` sin estado legible                       | Error localizado genérico.                                                                                |
 | 429, si aplica y si el servidor lo devuelve | `HTTP_ERROR`, estado 429                                                                                                                | Error localizado genérico; no se presupone que Backend implemente rate-limiting ni que emita este código. |
-| 5xx                                         | `HTTP_ERROR`, estado recibido                                                                                                           | Error localizado genérico y reintento manual disponible.                                                  |
+| 500                                         | `HTTP_ERROR`, estado 500                                                                                                                | Error localizado genérico y reintento manual disponible.                                                  |
 | Error de red o timeout                      | `NETWORK_ERROR` o `TIMEOUT`, sin estado                                                                                                 | Error localizado genérico y reintento manual disponible.                                                  |
 
-**Por qué.** La normalización ofrece una interfaz estable a la presentación bilingüe y mantiene separado lo que el frontend puede garantizar de las respuestas de error que el Backend todavía no documenta.
+**Por qué.** La normalización ofrece una interfaz estable a la presentación bilingüe y mantiene separado el comportamiento HTTP observado del sobre de error interno del frontend. Los estados y estructura predeterminada se documentan en OpenAPI; no se atribuye al backend un formato de error personalizado.
 
 ## 15. Alcance y exclusiones del MVP
 
-**Restricciones de exportación estática:** configurar `images.unoptimized: true` según ADR-0002; política de barra final `PENDIENTE` de D-01/PRD 2.1; `sitemap.xml` debe generarse como archivo estático durante build, con mecanismo pendiente de concretar.
+**Restricciones de exportación estática:** configurar `images.unoptimized: true` según ADR-0002; política de barra final `PENDIENTE` según PRD 2.1; `sitemap.xml` debe generarse como archivo estático durante build, con mecanismo pendiente de concretar.
 
 **Trazabilidad NFR → componente → verificación:**
 
 | NFR                                                                                                                 | Componente                                  | Verificación descrita en PRD                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Rendimiento: Lighthouse ≥ 90/100, FCP ≤ 1.8 s, CLS ≤ 0.05 (`SUPUESTO`); cada SVG ≤ umbral D-07c (`PENDIENTE`; `SUPUESTO <= 15 KB) | Frontend / Pages                            | Lighthouse CLI en `/` y `/en` bajo perfil móvil 4G; inspección de propiedades animadas CSS/JS y tamaño SVG tras build.                                 |
+| Rendimiento: Lighthouse ≥ 90/100, FCP ≤ 1.8 s, CLS ≤ 0.05 (`SUPUESTO`); cada SVG local ≤ 15 KB (D-07c aprobado); D-07d: ≥ 60 FPS en escritorio 60 Hz y LCP ≤ 2.5 s al percentil 75 móvil/escritorio. | Frontend / Pages | Cinco Lighthouse CLI runs por ruta en perfiles móvil/escritorio; Chrome DevTools Performance durante 10 s de seguimiento del puntero; inspección de propiedades animadas y tamaño SVG tras build. |
 | Accesibilidad: Lighthouse ≥ 95/100 (`SUPUESTO`) y 0 violaciones críticas/serias                                     | Frontend                                    | Lighthouse, axe DevTools, recorrido de teclado y emulación `prefers-reduced-motion: reduce`.                                                           |
-| Observabilidad: 100% URLs de medios HTTP 200 y 0 errores no capturados en flujos nominales                          | Frontend / R2                               | Verificación HTTP 200 de `media.ts` en HU-10 punto 5; monitoreo de consola en pruebas E2E.                                                             |
+| Observabilidad: 100% URLs de medios HTTP 200 y 0 errores no capturados en flujos nominales                          | Frontend / ImageKit                         | Verificación HTTP 200 y MIME de `media.ts` en HU-10 punto 5; monitoreo de consola en pruebas E2E.                                                      |
 | Mantenibilidad: `tsc --noEmit`, paridad ES/EN, cero `PENDIENTE` en DOM y aprobación de las 9 comprobaciones HU-10       | Frontend / AcceptanceGate                   | `tsc --noEmit`, linter, búsqueda `PENDIENTE` en build y checklist HU-10.                                                                               |
 | Seguridad: secretos y artefactos                                                                                    | Repositorio                                 | HU-10 punto 3 incluye escaneo `gitleaks` antes de cada merge a `main`. |
 | Rendimiento (tolerancia de red)                                                                                     | Frontend / Backend                          | Timeout configurado `>= 35 s` (`SUPUESTO`); prueba automatizada con respuesta simulada de 30 s y prueba manual tras inactividad del Backend.           |
-| Disponibilidad                                                                                                      | Frontend SSG/Cliente / Pages / R2 / Backend | `curl -s`, navegación sin JavaScript, bloqueo del dominio de medios y fallo del script; contenido crítico legible en HTML estático con HTTP 200.       |
+| Disponibilidad                                                                                                      | Frontend SSG/Cliente / Pages / ImageKit / Backend | `curl -s`, navegación sin JavaScript, bloqueo del dominio de medios y fallo del script; contenido crítico legible en HTML estático con HTTP 200.   |
 | Privacidad                                                                                                          | Frontend                                    | Inspección DevTools de cookies/almacenamiento, revisión estática de `console.*` y nota de privacidad visible en `/` y `/en`.                           |
-| Coste operativo                                                                                                     | Cloudflare Pages / R2 / Backend             | Coste objetivo `$0 USD/mes` (`SUPUESTO` en PRD/ADR); revisar planes y cuotas antes de producción.                                                      |
+| Coste operativo                                                                                                     | Cloudflare Pages / ImageKit / Backend        | Coste objetivo `$0 USD/mes` (`SUPUESTO` en PRD/ADR); revisar cuotas de almacenamiento y transferencia de ImageKit antes de producción.                   |
 | Seguridad CORS y privacidad                                                                                         | Frontend / Backend                          | Prueba unitaria/E2E de honeypot y verificación real de `Origin`/CORS en HU-10 punto 8; `FRONTEND_ORIGIN` según ADR-0004; verificar origen permitido y rechazo de orígenes no listados en HU-10 punto 8.                                   |
 
-**Decisión.** La arquitectura MVP incluye un monorepo con frontend estático bilingüe exportado por Next.js y alojado en Cloudflare Pages, contenido tipado y versionado, catálogo de medios R2, CV ES/EN, mejora progresiva de la interfaz, formulario cliente conectado al Backend existente y verificación mediante HU-10.
+**Decisión.** La arquitectura MVP incluye un monorepo con frontend estático bilingüe exportado por Next.js y alojado en Cloudflare Pages, contenido tipado y versionado, catálogo de medios y CV en ImageKit, mejora progresiva de la interfaz, formulario cliente conectado al Backend existente y verificación mediante HU-10.
 
 Quedan explícitamente excluidos (Won't):
 
@@ -426,14 +426,13 @@ Quedan explícitamente excluidos (Won't):
 
 ## Solicitudes de cambio a documentos congelados
 
-No hay solicitudes documentales pendientes derivadas de ADR-0004 ni de la alineación de HU-10. Permanecen únicamente los pendientes operativos listados abajo.
+ADR-0005 sustituye las referencias a Cloudflare R2 para medios/CV sin cambiar los contratos v1.0 ni OpenAPI. D-03 está completado; siguen pendientes los demás asuntos listados abajo.
 
 ## Preguntas abiertas y responsables
 
 | Pendiente | Referencia / responsable |
 | --- | --- |
 | Dominio final Pages y URL canónica | D-01 / Alberto Zompantzi |
-| Aprovisionamiento y subida de activos; URLs R2 y verificación de disponibilidad de CV | D-03/D-06 / Alberto Zompantzi |
 | Confirmación de visibilidad de repositorios y textos | D-04a/D-04b / Alberto Zompantzi |
-| Contenidos y umbrales pendientes | D-07a–D-07d / Alberto Zompantzi |
+| Contenidos y umbrales pendientes | D-07a / Alberto Zompantzi |
 | Aplicar el cambio de configuración CORS a `FRONTEND_ORIGIN` en `backend/` durante Bloque A y configurar el origen de producción antes de probar | ADR-0004 / Alberto Zompantzi |

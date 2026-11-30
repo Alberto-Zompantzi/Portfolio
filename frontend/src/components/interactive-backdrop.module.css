@@ -1,0 +1,74 @@
+.backdrop {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+.glow {
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 17%, transparent) 0,
+    color-mix(in srgb, var(--color-accent) 7%, transparent) 38%,
+    transparent 70%
+  );
+  height: min(74vw, 58rem);
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  opacity: 0.11;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 800ms ease-out;
+}
+
+.backdrop[data-interactive='true'] .glow {
+  opacity: 0.16;
+}
+
+.glow[data-position='start-start'] {
+  transform: translate(calc(-50% - var(--effect-offset-x)), calc(-50% - var(--effect-offset-y)));
+}
+
+.glow[data-position='start-center'] {
+  transform: translate(-50%, calc(-50% - var(--effect-offset-y)));
+}
+
+.glow[data-position='start-end'] {
+  transform: translate(calc(-50% + var(--effect-offset-x)), calc(-50% - var(--effect-offset-y)));
+}
+
+.glow[data-position='center-start'] {
+  transform: translate(calc(-50% - var(--effect-offset-x)), -50%);
+}
+
+.glow[data-position='center-end'] {
+  transform: translate(calc(-50% + var(--effect-offset-x)), -50%);
+}
+
+.glow[data-position='end-start'] {
+  transform: translate(calc(-50% - var(--effect-offset-x)), calc(-50% + var(--effect-offset-y)));
+}
+
+.glow[data-position='end-center'] {
+  transform: translate(-50%, calc(-50% + var(--effect-offset-y)));
+}
+
+.glow[data-position='end-end'] {
+  transform: translate(calc(-50% + var(--effect-offset-x)), calc(-50% + var(--effect-offset-y)));
+}
+
+@media (max-width: 767px) {
+  .backdrop {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .glow {
+    transition: none;
+  }
+}
