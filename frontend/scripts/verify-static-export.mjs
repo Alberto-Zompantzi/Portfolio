@@ -20,13 +20,13 @@ const routes = [
 ]
 
 const projectSlugs = [
-  'finshield-ai',
+  'mediflow',
   'tzompcomer',
   'divertikids',
-  'casa-zompantzi',
-  'sunnyside-boutique',
-  'mediflow',
+  'finshield-ai',
   'automatizacion-n8n',
+  'sunnyside-boutique',
+  'casa-zompantzi',
 ]
 
 const allowedProjectLinks = [
@@ -94,6 +94,10 @@ for (const route of routes) {
     throw new Error(`out/${route.file} is missing the approved logo favicon`)
   }
 
+  if (!html.includes('fonts.googleapis.com/css2?family=Plus+Jakarta+Sans')) {
+    throw new Error(`out/${route.file} is missing the portfolio typeface`)
+  }
+
   const cvLinks = [
     ...html.matchAll(/<a\b[^>]*href="([^"]+\.pdf[^"]*)"[^>]*>/gi),
   ]
@@ -123,6 +127,19 @@ for (const route of routes) {
         `out/${route.file} is missing visible technical details for #${slug}`,
       )
     }
+  }
+
+  const projectPositions = projectSlugs.map((slug) =>
+    html.indexOf(`id="${slug}"`),
+  )
+  if (
+    projectPositions.some(
+      (position, index) => index > 0 && position < projectPositions[index - 1],
+    )
+  ) {
+    throw new Error(
+      `out/${route.file} does not preserve the approved project order`,
+    )
   }
 
   const imageTags = [...html.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag)

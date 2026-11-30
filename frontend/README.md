@@ -1,26 +1,53 @@
 # Frontend
 
-El sitio usa Next.js App Router con exportación estática. Para instalar dependencias y generar los archivos:
+Interfaz personal en Next.js App Router, publicada como exportación estática en Cloudflare Pages. El contenido tipado y la experiencia progresiva viven en `src/`; no se necesita un servidor Next.js en producción.
+
+## Desarrollo local
+
+Requisitos: Node.js 20.9 o posterior y pnpm 12.21.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm lint
-pnpm build
-pnpm typecheck
+pnpm dev
 ```
 
-Cloudflare Pages conectado a este monorepo: directorio raíz `frontend`, comando de build `pnpm build` y directorio de salida `out` (declarado también en `wrangler.jsonc`). El build comprueba que `/` y `/en/` existan como `index.html` con idioma y contenido localizados; no requiere runtime de Next.js.
+Abre `http://localhost:3000`. Para revisar el código y generar el sitio estático:
 
-Esta exportación no incluye APIs de servidor ni middleware dinámico de Next.js. Las imágenes deben conservar `images.unoptimized: true` para no depender del optimizador de imágenes con runtime.
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test:e2e
+pnpm build
+```
 
-## Validación continua
+`pnpm build` también ejecuta `scripts/verify-static-export.mjs`, que comprueba las páginas `/` y `/en/`, metadatos, sitemap, CV español y contenido prioritario.
 
-`.github/workflows/frontend-ci.yml` instala el lockfile de `frontend/`, ejecuta lint, verificación de tipos, pruebas Playwright y build con comprobaciones del HTML estático. El workflow no publica ni despliega artefactos. La integración existente de Cloudflare Pages continúa siendo responsable de la publicación según la rama configurada en el panel del proyecto.
+## Cloudflare Pages
 
-La exportación verifica ambas rutas, el enlace al CV español solo en `/`, metadatos y alternates, sitemap, fichas de proyecto y el tamaño de los SVG aprobados.
+El proyecto `albertozompantzi-portfolio` publica la rama `main`. Configuración del monorepo:
 
-## API de contacto
+| Ajuste                 | Valor                                      |
+| ---------------------- | ------------------------------------------ |
+| Root directory         | `frontend`                                 |
+| Build command          | `pnpm build`                               |
+| Build output directory | `out`                                      |
+| Runtime                | Exportación estática, sin servidor Next.js |
 
-`NEXT_PUBLIC_API_BASE_URL` se incorpora al JavaScript público durante el build. El valor de desarrollo en `.env.example` apunta a `http://localhost:8080`. Para producción, la URL actualmente prevista es `https://portfolio-backend-bjsa.onrender.com`; pertenece a la cuenta Render del backend legado y es temporal. Al migrar el backend a la otra cuenta, reemplaza esa variable en la configuración de build de Cloudflare Pages y vuelve a desplegar.
+`wrangler.jsonc` define el destino local y headers. Para subir manualmente el artefacto ya construido:
 
-El backend legado responde en salud, pero su respuesta CORS observada permite `*` para cualquier origen. No cumple la allowlist requerida por este proyecto hasta que el servicio desplegado use `FRONTEND_ORIGIN`.
+```sh
+pnpm exec wrangler pages deploy out --project-name albertozompantzi-portfolio --branch main
+```
+
+## Contacto y backend
+
+El formulario usa `NEXT_PUBLIC_API_BASE_URL`, incorporado al JavaScript público durante el build. `.env.example` contiene el valor local para desarrollo. No configures una URL de producción hasta que el backend canónico permita el origen de Cloudflare y pase las comprobaciones CORS de salud y preflight.
+
+El handoff para actualizar Render, conservar la URL y validar CORS está en [`docs/ops/render-handoff.md`](../docs/ops/render-handoff.md). La publicación del frontend no cambia ni despliega el backend.
+
+## Detalles de implementación
+
+- El HTML exportado contiene el perfil y los proyectos; el contenido principal sigue disponible si JavaScript no carga.
+- El efecto de puntero solo se activa para puntero fino y movimiento permitido. Se desactiva en dispositivos táctiles y con `prefers-reduced-motion`.
+- Las fuentes Plus Jakarta Sans y JetBrains Mono se cargan desde Google Fonts; el sistema conserva alternativas locales.
+- `images.unoptimized: true` es necesario para que Next.js exporte imágenes sin un optimizador en servidor.

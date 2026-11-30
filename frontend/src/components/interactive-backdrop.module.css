@@ -3,72 +3,84 @@
   overflow: hidden;
   pointer-events: none;
   position: fixed;
+  visibility: hidden;
   z-index: 0;
 }
 
+.backdrop[data-interactive='true'] { visibility: visible; }
+
 .glow {
   aspect-ratio: 1;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent) 17%, transparent) 0,
-    color-mix(in srgb, var(--color-accent) 7%, transparent) 38%,
-    transparent 70%
-  );
-  height: min(74vw, 58rem);
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  opacity: 0.11;
+  background:
+    radial-gradient(circle at 38% 36%, color-mix(in srgb, var(--color-accent) 46%, transparent) 0, transparent 48%),
+    radial-gradient(circle at 66% 61%, color-mix(in srgb, var(--color-accent-cool) 34%, transparent) 0, transparent 52%),
+    radial-gradient(circle at 56% 72%, color-mix(in srgb, var(--color-accent-warm) 25%, transparent) 0, transparent 58%);
+  height: min(88vw, 64rem);
+  left: 50%;
+  opacity: 0;
   position: absolute;
+  top: 50%;
   transform: translate(-50%, -50%);
-  transition:
-    transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 800ms ease-out;
+  transition: opacity 240ms ease-out, transform 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .backdrop[data-interactive='true'] .glow {
-  opacity: 0.16;
+  opacity: 0.46;
+  will-change: transform;
 }
 
-.glow[data-position='start-start'] {
-  transform: translate(calc(-50% - var(--effect-offset-x)), calc(-50% - var(--effect-offset-y)));
+.glow[data-x='0'] { --pointer-x: 0vw; }
+.glow[data-x='5'] { --pointer-x: 5vw; }
+.glow[data-x='10'] { --pointer-x: 10vw; }
+.glow[data-x='15'] { --pointer-x: 15vw; }
+.glow[data-x='20'] { --pointer-x: 20vw; }
+.glow[data-x='25'] { --pointer-x: 25vw; }
+.glow[data-x='30'] { --pointer-x: 30vw; }
+.glow[data-x='35'] { --pointer-x: 35vw; }
+.glow[data-x='40'] { --pointer-x: 40vw; }
+.glow[data-x='45'] { --pointer-x: 45vw; }
+.glow[data-x='50'] { --pointer-x: 50vw; }
+.glow[data-x='55'] { --pointer-x: 55vw; }
+.glow[data-x='60'] { --pointer-x: 60vw; }
+.glow[data-x='65'] { --pointer-x: 65vw; }
+.glow[data-x='70'] { --pointer-x: 70vw; }
+.glow[data-x='75'] { --pointer-x: 75vw; }
+.glow[data-x='80'] { --pointer-x: 80vw; }
+.glow[data-x='85'] { --pointer-x: 85vw; }
+.glow[data-x='90'] { --pointer-x: 90vw; }
+.glow[data-x='95'] { --pointer-x: 95vw; }
+.glow[data-x='100'] { --pointer-x: 100vw; }
+
+.glow[data-y='0'] { --pointer-y: 0vh; }
+.glow[data-y='5'] { --pointer-y: 5vh; }
+.glow[data-y='10'] { --pointer-y: 10vh; }
+.glow[data-y='15'] { --pointer-y: 15vh; }
+.glow[data-y='20'] { --pointer-y: 20vh; }
+.glow[data-y='25'] { --pointer-y: 25vh; }
+.glow[data-y='30'] { --pointer-y: 30vh; }
+.glow[data-y='35'] { --pointer-y: 35vh; }
+.glow[data-y='40'] { --pointer-y: 40vh; }
+.glow[data-y='45'] { --pointer-y: 45vh; }
+.glow[data-y='50'] { --pointer-y: 50vh; }
+.glow[data-y='55'] { --pointer-y: 55vh; }
+.glow[data-y='60'] { --pointer-y: 60vh; }
+.glow[data-y='65'] { --pointer-y: 65vh; }
+.glow[data-y='70'] { --pointer-y: 70vh; }
+.glow[data-y='75'] { --pointer-y: 75vh; }
+.glow[data-y='80'] { --pointer-y: 80vh; }
+.glow[data-y='85'] { --pointer-y: 85vh; }
+.glow[data-y='90'] { --pointer-y: 90vh; }
+.glow[data-y='95'] { --pointer-y: 95vh; }
+.glow[data-y='100'] { --pointer-y: 100vh; }
+
+.backdrop[data-interactive='true'] .glow {
+  transform:
+    translate(
+      calc(var(--pointer-x, 50vw) - 50vw - 50%),
+      calc(var(--pointer-y, 50vh) - 50vh - 50%)
+    );
 }
 
-.glow[data-position='start-center'] {
-  transform: translate(-50%, calc(-50% - var(--effect-offset-y)));
-}
-
-.glow[data-position='start-end'] {
-  transform: translate(calc(-50% + var(--effect-offset-x)), calc(-50% - var(--effect-offset-y)));
-}
-
-.glow[data-position='center-start'] {
-  transform: translate(calc(-50% - var(--effect-offset-x)), -50%);
-}
-
-.glow[data-position='center-end'] {
-  transform: translate(calc(-50% + var(--effect-offset-x)), -50%);
-}
-
-.glow[data-position='end-start'] {
-  transform: translate(calc(-50% - var(--effect-offset-x)), calc(-50% + var(--effect-offset-y)));
-}
-
-.glow[data-position='end-center'] {
-  transform: translate(-50%, calc(-50% + var(--effect-offset-y)));
-}
-
-.glow[data-position='end-end'] {
-  transform: translate(calc(-50% + var(--effect-offset-x)), calc(-50% + var(--effect-offset-y)));
-}
-
-@media (max-width: 767px) {
-  .backdrop {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce), (pointer: coarse) {
-  .glow {
-    transition: none;
-  }
+@media (max-width: 767px), (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .backdrop { display: none; }
 }

@@ -3,12 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './interactive-backdrop.module.css'
 
-type Position = 'start' | 'center' | 'end'
-
-function getPosition(value: number, limit: number): Position {
-  if (value < limit / 3) return 'start'
-  if (value > (limit * 2) / 3) return 'end'
-  return 'center'
+function quantizePosition(value: number, limit: number): number {
+  if (limit <= 0) return 50
+  return Math.max(0, Math.min(100, Math.round((value / limit) * 20) * 5))
 }
 
 export function InteractiveBackdrop() {
@@ -16,33 +13,69 @@ export function InteractiveBackdrop() {
   const [interactive, setInteractive] = useState(false)
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-    const hasCoarsePointer = window.matchMedia('(pointer: coarse)').matches
-    if (prefersReducedMotion || hasCoarsePointer) return
-
     const glow = glowRef.current
     if (!glow) return
 
     let frame = 0
-    let latestX = window.innerWidth / 2
-    let latestY = window.innerHeight / 2
-    const updatePosition = () => {
-      glow.dataset.position = `${getPosition(latestY, window.innerHeight)}-${getPosition(latestX, window.innerWidth)}`
+    let pointerX = window.innerWidth / 2
+    let pointerY = window.innerHeight / 2
+    let listening = false
+    let pointerQuery: MediaQueryList | undefined
+    let motionQuery: MediaQueryList | undefined
+
+    const updateGlow = () => {
+      glow.dataset.x = String(quantizePosition(pointerX, window.innerWidth))
+      glow.dataset.y = String(quantizePosition(pointerY, window.innerHeight))
       frame = 0
     }
+
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return
-      latestX = event.clientX
-      latestY = event.clientY
-      if (!frame) frame = window.requestAnimationFrame(updatePosition)
+      pointerX = event.clientX
+      pointerY = event.clientY
+      if (!frame) frame = window.requestAnimationFrame(updateGlow)
     }
 
-    setInteractive(true)
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    const syncMotion = () => {
+      const shouldListen = Boolean(
+        pointerQuery?.matches && !motionQuery?.matches,
+      )
+      if (shouldListen === listening) return
+
+      if (shouldListen) {
+        listening = true
+        pointerX = window.innerWidth / 2
+        pointerY = window.innerHeight / 2
+        updateGlow()
+        window.addEventListener('pointermove', onPointerMove, { passive: true })
+        setInteractive(true)
+        return
+      }
+
+      listening = false
+      window.removeEventListener('pointermove', onPointerMove)
+      if (frame) window.cancelAnimationFrame(frame)
+      frame = 0
+      setInteractive(false)
+    }
+
+    try {
+      pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
+      motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+      pointerQuery.addEventListener('change', syncMotion)
+      motionQuery.addEventListener('change', syncMotion)
+      syncMotion()
+    } catch {
+      pointerQuery?.removeEventListener('change', syncMotion)
+      motionQuery?.removeEventListener('change', syncMotion)
+      window.removeEventListener('pointermove', onPointerMove)
+      if (frame) window.cancelAnimationFrame(frame)
+      setInteractive(false)
+    }
 
     return () => {
+      pointerQuery?.removeEventListener('change', syncMotion)
+      motionQuery?.removeEventListener('change', syncMotion)
       window.removeEventListener('pointermove', onPointerMove)
       if (frame) window.cancelAnimationFrame(frame)
     }
@@ -54,11 +87,7 @@ export function InteractiveBackdrop() {
       className={styles.backdrop}
       data-interactive={interactive ? 'true' : 'false'}
     >
-      <span
-        className={styles.glow}
-        data-position="center-center"
-        ref={glowRef}
-      />
+      <span className={styles.glow} data-x="50" data-y="50" ref={glowRef} />
     </div>
   )
 }

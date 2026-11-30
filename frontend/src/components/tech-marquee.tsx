@@ -81,9 +81,15 @@ export function TechMarquee({ locale }: { locale: 'es' | 'en' }) {
     .join(' ')
 
   return (
-    <section className={styles.section} aria-labelledby="technologies-title">
+    <section
+      className={styles.section}
+      id="stack"
+      aria-labelledby="technologies-title"
+    >
       <div className={styles.heading}>
-        <h2 id="technologies-title">{text.title}</h2>
+        <h2 id="technologies-title">
+          <span aria-hidden="true">🧰</span> {text.title}
+        </h2>
         {motionAllowed && (
           <button
             aria-pressed={paused}

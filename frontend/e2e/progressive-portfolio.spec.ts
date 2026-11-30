@@ -8,19 +8,26 @@ test.describe('static reading without JavaScript', () => {
   }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
 
-    for (const slug of [
-      'finshield-ai',
+    const expectedOrder = [
+      'mediflow',
       'tzompcomer',
       'divertikids',
-      'casa-zompantzi',
-      'sunnyside-boutique',
-      'mediflow',
+      'finshield-ai',
       'automatizacion-n8n',
-    ]) {
+      'sunnyside-boutique',
+      'casa-zompantzi',
+    ]
+
+    for (const slug of expectedOrder) {
       const detail = page.locator(`#${slug}`)
       await expect(detail).toBeAttached()
       await expect(detail.locator('dl dt').first()).toBeAttached()
     }
+
+    const renderedOrder = await page
+      .locator('#projects section[id]')
+      .evaluateAll((sections) => sections.map((section) => section.id))
+    expect(renderedOrder).toEqual(expectedOrder)
 
     await expect(
       page.getByRole('link', { name: /Descargar CV en español/ }),
@@ -105,6 +112,43 @@ test.describe('progressive project controls', () => {
       page.getByRole('button', { name: 'Pausar movimiento' }),
     ).toHaveCount(0)
     await expect(page.locator('[data-interactive="false"]')).toHaveCount(1)
+    await expect(page.locator('[data-interactive="false"]')).toHaveCSS(
+      'display',
+      'none',
+    )
+  })
+
+  test('moves the colored glow to the desktop pointer position', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+    const backdrop = page.locator('[data-interactive="true"]')
+    const glow = backdrop.locator('span')
+    await expect(backdrop).toHaveCount(1)
+    await page.mouse.move(128, 160)
+    await expect(glow).toHaveAttribute('data-x', '10')
+    await expect(glow).toHaveAttribute('data-y', '20')
+    await expect(glow).toHaveCSS('opacity', '0.46')
+    await page.mouse.move(1152, 640)
+    await expect(glow).toHaveAttribute('data-x', '90')
+    await expect(glow).toHaveAttribute('data-y', '80')
+  })
+
+  test('keeps the layout within mobile, tablet, and desktop widths', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 })
+      const dimensions = await page.evaluate(() => ({
+        client: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth,
+      }))
+      expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client)
+    }
   })
 
   test('keeps the marquee and background static for a coarse pointer', async ({
