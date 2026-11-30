@@ -138,6 +138,15 @@ test.describe('progressive project controls', () => {
     )
   })
 
+  test('preserves the n8n project preview proportions', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const preview = page.locator(
+      '#projects article:has(section#automatizacion-n8n) figure',
+    )
+    await expect(preview).toHaveCSS('aspect-ratio', '929 / 140')
+    await expect(preview.locator('img')).toHaveCSS('object-fit', 'contain')
+  })
+
   test('does not activate motion when reduced motion is requested', async ({
     page,
   }) => {

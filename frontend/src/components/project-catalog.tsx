@@ -362,7 +362,9 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
               >
                 <div className={styles.projectIntro}>
                   {media && (
-                    <figure className={previewStyles.projectPreview}>
+                    <figure
+                      className={`${previewStyles.projectPreview} ${project.slug === 'automatizacion-n8n' ? previewStyles.n8nPreview : ''}`}
+                    >
                       <ProjectPreviewImage asset={media} locale={locale} />
                     </figure>
                   )}
@@ -421,7 +423,9 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
               </button>
             </div>
             {activeMedia && (
-              <figure className={previewStyles.projectPreview}>
+              <figure
+                className={`${previewStyles.projectPreview} ${activeProject.slug === 'automatizacion-n8n' ? previewStyles.n8nPreview : ''}`}
+              >
                 <ProjectPreviewImage asset={activeMedia} locale={locale} />
               </figure>
             )}

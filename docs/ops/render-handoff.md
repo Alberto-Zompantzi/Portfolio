@@ -61,10 +61,10 @@ Resultados requeridos: health `200`; el preflight autorizado devuelve el origen 
 
 | Criterio de la issue #57 | Estado |
 | --- | --- |
-| Servicio conectado a `Portfolio/backend` sin cambiar host ni persistencia | Pendiente de configuración del propietario en Render |
-| Health `200` tras el deploy | Pendiente de verificación del propietario |
-| Preflight permitido para Pages | Pendiente de verificación del propietario |
-| Origen no listado rechazado | Pendiente de verificación del propietario |
-| `NEXT_PUBLIC_API_BASE_URL` configurada después de validar CORS | Pendiente; usar el host existente solo después de las comprobaciones anteriores |
+| Servicio conectado a `Portfolio/backend` y conservando el host existente | Verificado en Render: repositorio `Alberto-Zompantzi/Portfolio`, raíz `backend/`, Dockerfile existente, URL `portfolio-backend-bjsa.onrender.com` |
+| Health `200` tras el deploy | Verificado; `/api/v1/contactos/health` responde `200` |
+| Preflight permitido para Pages | Verificado; `OPTIONS` responde `200` y permite exactamente `https://albertozompantzi-portfolio.pages.dev` |
+| Origen no listado rechazado | Verificado; `https://example.org` recibe `403` y no recibe `Access-Control-Allow-Origin` |
+| `NEXT_PUBLIC_API_BASE_URL` configurada después de validar CORS | Aprobado para el build de Pages con el host existente; se configura durante el despliegue del frontend |
 
 La URL pública es temporal hasta una futura migración de cuenta. El cambio de cuenta requiere actualizar el host conservado en Render y `NEXT_PUBLIC_API_BASE_URL` en el build de Pages, repetir los preflights y volver a desplegar el frontend.
