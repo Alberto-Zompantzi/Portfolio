@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useState } from 'react'
 import type { ContactSubmission } from '../types/contact'
+import { SectionHeading } from './section-heading'
 
 type Locale = 'es' | 'en'
 type Field = keyof ContactSubmission
@@ -124,9 +125,11 @@ export function ContactForm({ locale }: { locale: Locale }) {
 
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">
-        <span aria-hidden="true">💬</span> {text.title}
-      </h2>
+      <SectionHeading
+        id="contact-title"
+        label={locale === 'es' ? 'Contacto' : 'Contact'}
+        title={text.title}
+      />
       <p>{text.intro}</p>
       <form
         className="contact-form"

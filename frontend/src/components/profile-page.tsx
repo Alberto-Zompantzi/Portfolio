@@ -5,8 +5,10 @@ import type {
   LocalizedProfileContent,
 } from '../data/profile'
 import { ContactForm } from './contact-form'
+import { ExperienceShowcase } from './experience-showcase'
 import { InteractiveBackdrop } from './interactive-backdrop'
 import { ProjectCatalog } from './project-catalog'
+import { SectionHeading } from './section-heading'
 import { TechMarquee } from './tech-marquee'
 
 interface ProfilePageProps {
@@ -23,15 +25,13 @@ const copy = {
     language: 'Idioma',
     experience: 'Experiencia',
     education: 'Formación',
-    experienceLabel: 'Trayectoria profesional',
     educationLabel: 'Trayectoria académica',
     footer: 'Portafolio profesional de',
     contact: 'Contacto',
     projectsAction: 'Ver proyectos',
     cvAction: 'Descargar CV en español',
     greeting: 'Hola, soy',
-    experienceTitle: 'Experiencia',
-    educationTitle: 'Formación',
+    educationTitle: 'Estudios y certificaciones',
     about: 'Sobre mí',
     stack: 'Habilidades',
   },
@@ -41,15 +41,13 @@ const copy = {
     language: 'Language',
     experience: 'Experience',
     education: 'Education',
-    experienceLabel: 'Professional experience',
     educationLabel: 'Education history',
     footer: 'Professional portfolio of',
     contact: 'Contact',
     projectsAction: 'View projects',
     cvAction: 'Download CV in Spanish',
     greeting: 'Hello, I’m',
-    experienceTitle: 'Experience',
-    educationTitle: 'Education',
+    educationTitle: 'Education and certifications',
     about: 'About',
     stack: 'Skills',
   },
@@ -110,9 +108,7 @@ export function ProfilePage({
       <main className="site-main" id="main-content">
         <section className="hero" aria-labelledby="profile-title">
           <div className="hero-copy">
-            <p className="hero-greeting">
-              <span aria-hidden="true">👋</span> {text.greeting}
-            </p>
+            <p className="hero-greeting">{text.greeting}</p>
             <h1 id="profile-title">
               Alberto <span>Zompantzi</span>
             </h1>
@@ -146,39 +142,22 @@ export function ProfilePage({
           )}
         </section>
 
-        <TechMarquee locale={locale} />
-        <section
-          className="content-section"
-          id="experience"
-          aria-labelledby="experience-title"
-        >
-          <h2 id="experience-title">
-            <span aria-hidden="true">💼</span> {text.experienceTitle}
-          </h2>
-          <ol className="timeline" aria-label={text.experienceLabel}>
-            {experience.map((entry) => (
-              <li key={`${entry.title}-${entry.organization ?? ''}`}>
-                <article className="timeline-entry">
-                  <h3>{entry.title}</h3>
-                  {entry.organization && <p>{entry.organization}</p>}
-                  {entry.period && <p>{entry.period}</p>}
-                  <p>{entry.description}</p>
-                </article>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <ExperienceShowcase entries={experience} locale={locale} />
 
         <ProjectCatalog locale={locale} />
+
+        <TechMarquee locale={locale} />
 
         <section
           className="content-section"
           id="education"
           aria-labelledby="education-title"
         >
-          <h2 id="education-title">
-            <span aria-hidden="true">🎓</span> {text.educationTitle}
-          </h2>
+          <SectionHeading
+            id="education-title"
+            label={text.education}
+            title={text.educationTitle}
+          />
           <ol className="timeline" aria-label={text.educationLabel}>
             {education.map((entry) => (
               <li key={`${entry.title}-${entry.institution}`}>

@@ -152,6 +152,30 @@ textarea:focus-visible {
 
 .site-main { padding-inline: var(--space-layout-gutter); }
 
+.section-heading {
+  display: grid;
+  gap: var(--space-control);
+  justify-items: center;
+  margin-bottom: var(--space-grid);
+  text-align: center;
+}
+.section-eyebrow {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  border-radius: 999px;
+  color: var(--color-accent-hover);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  padding: var(--space-micro) var(--space-control);
+}
+.section-heading h2 {
+  color: var(--color-accent-hover);
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0;
+}
+
 .hero {
   align-items: center;
   display: grid;
@@ -272,15 +296,6 @@ textarea:focus-visible {
   scroll-margin-top: var(--space-section);
 }
 
-.content-section > h2 {
-  border-bottom: 1px solid var(--color-border);
-  font-size: clamp(1.75rem, 3.5vw, 2rem);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  margin: 0 0 var(--space-group);
-  padding-bottom: var(--space-tight);
-}
-
 .timeline {
   display: grid;
   gap: var(--space-grid);
@@ -336,10 +351,26 @@ textarea:focus-visible {
   padding-inline: var(--space-layout-gutter);
 }
 
+.contact > p { color: var(--color-text-secondary); margin: calc(-1 * var(--space-control)) 0 var(--space-group); text-align: center; }
+
 .contact-form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
   display: grid;
   gap: var(--space-group);
-  margin-top: var(--space-group);
+  margin-top: var(--space-grid);
+  overflow: hidden;
+  padding: var(--space-grid);
+  position: relative;
+}
+.contact-form::before {
+  background-color: var(--color-accent);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-on-accent) 50%, transparent) 2px, transparent 2px);
+  background-size: var(--space-group) var(--space-group);
+  content: '';
+  height: var(--space-control);
+  margin: calc(-1 * var(--space-grid)) calc(-1 * var(--space-grid)) var(--space-control);
 }
 
 .contact-form__field { display: grid; gap: var(--space-tight); }
@@ -366,6 +397,7 @@ textarea:focus-visible {
   padding: var(--space-control) var(--space-group);
   min-height: 48px;
 }
+.contact-form input, .contact-form textarea { border-radius: var(--radius-button); }
 .contact-form button:disabled {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -436,6 +468,8 @@ textarea:focus-visible {
     padding-inline: var(--space-mobile-gutter);
   }
   .contact-form { gap: var(--space-mobile-group); }
+  .contact-form { padding: var(--space-mobile-gutter); }
+  .contact-form::before { margin: calc(-1 * var(--space-mobile-gutter)) calc(-1 * var(--space-mobile-gutter)) var(--space-control); }
   .contact-form button { justify-self: stretch; width: 100%; }
 }
 
