@@ -27,6 +27,13 @@ const copy = {
     educationLabel: 'Trayectoria académica',
     footer: 'Portafolio profesional de',
     contact: 'Contacto',
+    projectsAction: 'Ver proyectos',
+    cvAction: 'Descargar CV en español',
+    greeting: 'Hola, soy',
+    experienceTitle: 'Experiencia',
+    educationTitle: 'Formación',
+    about: 'Sobre mí',
+    stack: 'Habilidades',
   },
   en: {
     skip: 'Skip to content',
@@ -38,6 +45,13 @@ const copy = {
     educationLabel: 'Education history',
     footer: 'Professional portfolio of',
     contact: 'Contact',
+    projectsAction: 'View projects',
+    cvAction: 'Download CV in Spanish',
+    greeting: 'Hello, I’m',
+    experienceTitle: 'Experience',
+    educationTitle: 'Education',
+    about: 'About',
+    stack: 'Skills',
   },
 } as const
 
@@ -66,9 +80,11 @@ export function ProfilePage({
           <span>Alberto Zompantzi</span>
         </a>
         <nav className="site-navigation" aria-label={text.navigation}>
+          <a href="#profile-title">{text.about}</a>
           <a href="#experience">{text.experience}</a>
-          <a href="#education">{text.education}</a>
           <a href="#projects">{locale === 'es' ? 'Proyectos' : 'Projects'}</a>
+          <a href="#stack">{text.stack}</a>
+          <a href="#education">{text.education}</a>
           <a href="#contact">{text.contact}</a>
         </nav>
         <nav className="language-navigation" aria-label={text.language}>
@@ -94,18 +110,28 @@ export function ProfilePage({
       <main className="site-main" id="main-content">
         <section className="hero" aria-labelledby="profile-title">
           <div className="hero-copy">
+            <p className="hero-greeting">
+              <span aria-hidden="true">👋</span> {text.greeting}
+            </p>
+            <h1 id="profile-title">
+              Alberto <span>Zompantzi</span>
+            </h1>
             <p className="hero-role">{profile.headline}</p>
-            <h1 id="profile-title">Alberto Zompantzi</h1>
             <p className="hero-summary">{profile.summary}</p>
-            {locale === 'es' && (
-              <a
-                className="primary-action"
-                href={mediaCatalog.cv.url}
-                aria-label={mediaCatalog.cv.ariaLabel}
-              >
-                Descargar CV en español <span aria-hidden="true">↓</span>
+            <div className="hero-actions">
+              <a className="primary-action" href="#projects">
+                {text.projectsAction} <span aria-hidden="true">↘</span>
               </a>
-            )}
+              {locale === 'es' && (
+                <a
+                  className="secondary-action"
+                  href={mediaCatalog.cv.url}
+                  aria-label={mediaCatalog.cv.ariaLabel}
+                >
+                  {text.cvAction} <span aria-hidden="true">↓</span>
+                </a>
+              )}
+            </div>
           </div>
           {portrait && (
             <div className="hero-portrait">
@@ -120,12 +146,15 @@ export function ProfilePage({
           )}
         </section>
 
+        <TechMarquee locale={locale} />
         <section
           className="content-section"
           id="experience"
           aria-labelledby="experience-title"
         >
-          <h2 id="experience-title">{text.experience}</h2>
+          <h2 id="experience-title">
+            <span aria-hidden="true">💼</span> {text.experienceTitle}
+          </h2>
           <ol className="timeline" aria-label={text.experienceLabel}>
             {experience.map((entry) => (
               <li key={`${entry.title}-${entry.organization ?? ''}`}>
@@ -140,12 +169,16 @@ export function ProfilePage({
           </ol>
         </section>
 
+        <ProjectCatalog locale={locale} />
+
         <section
           className="content-section"
           id="education"
           aria-labelledby="education-title"
         >
-          <h2 id="education-title">{text.education}</h2>
+          <h2 id="education-title">
+            <span aria-hidden="true">🎓</span> {text.educationTitle}
+          </h2>
           <ol className="timeline" aria-label={text.educationLabel}>
             {education.map((entry) => (
               <li key={`${entry.title}-${entry.institution}`}>
@@ -160,8 +193,6 @@ export function ProfilePage({
           </ol>
         </section>
 
-        <ProjectCatalog locale={locale} />
-        <TechMarquee locale={locale} />
         <ContactForm locale={locale} />
       </main>
 

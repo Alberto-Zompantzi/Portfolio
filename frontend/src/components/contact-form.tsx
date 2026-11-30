@@ -9,7 +9,7 @@ type FormState = 'idle' | 'submitting' | 'success' | 'error'
 
 const messages = {
   es: {
-    title: 'Contacto',
+    title: 'Hablemos',
     intro: '¿Tienes una oportunidad o quieres conversar? Escríbeme.',
     name: 'Nombre',
     email: 'Correo electrónico',
@@ -24,7 +24,7 @@ const messages = {
     emailInvalid: 'Escribe un correo electrónico válido.',
   },
   en: {
-    title: 'Contact',
+    title: 'Let’s talk',
     intro: 'Have an opportunity or want to talk? Send me a message.',
     name: 'Name',
     email: 'Email address',
@@ -124,7 +124,9 @@ export function ContactForm({ locale }: { locale: Locale }) {
 
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">{text.title}</h2>
+      <h2 id="contact-title">
+        <span aria-hidden="true">💬</span> {text.title}
+      </h2>
       <p>{text.intro}</p>
       <form
         className="contact-form"

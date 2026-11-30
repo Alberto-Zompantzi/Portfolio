@@ -1,12 +1,12 @@
 # Sistema de diseño — Portafolio de Alberto Zompantzi
 
-Especificación visual y de interacción para las rutas estáticas bilingües `/` (español) y `/en` (inglés). Los valores de contraste son aproximados, calculados con luminancia relativa WCAG sobre los fondos indicados; la validación final debe considerar cada combinación real de componente y estado.
+Especificación visual y de interacción para las rutas estáticas bilingües `/` (español) y `/en` (inglés). Plus Jakarta Sans coincide con la referencia tipográfica aprobada; los nombres, proyectos, retrato y copy permanecen propios del portafolio.
 
 ## 1. Visión estética, referentes y arquitectura
 
-La interfaz combina la lectura editorial directa, el espacio negativo y la jerarquía limpia de [Paula Reixach](https://paulareixach.github.io/) con la identidad técnica, la voz fullstack y los detalles de ingeniería del [portafolio de Alberto](https://albertozompantzi-portfolio.pages.dev/). El resultado prioriza contenido comprobable, narrativa breve, tipografía expresiva y señales técnicas puntuales. Evita la acumulación de badges, paneles decorativos, brillos y datos de interfaz que compitan con el contenido.
+La interfaz toma como referencia visual principal [el portafolio de Paula Reixach](https://paulareixach.github.io/): fondo casi negro, espacio negativo, tipografía editorial de gran escala, retrato protagonista y acento violeta. Conserva la identidad técnica y el contenido comprobable del [portafolio de Alberto](https://albertozompantzi-portfolio.pages.dev/). Evita la acumulación de badges, paneles decorativos, brillos y datos de interfaz que compitan con el contenido.
 
-El diseño tiene un único modo oscuro, con planos tonales sobrios, acento violeta moderado y verde reservado para confirmaciones. La composición debe seguir siendo útil en HTML estático prerenderizado (`SSR_STATIC`), sin JavaScript, y conservar íntegro el contenido semántico para lectores ATS. JavaScript solo añade la mejora progresiva después de hidratar. Si la hidratación falla, las rutas, fichas en línea y formularios siguen legibles y navegables.
+El diseño tiene un único modo oscuro, planos tonales sobrios y un halo violeta, menta y rosa reservado para el puntero. El violeta identifica enlaces y acciones; el verde se reserva para confirmaciones. La composición debe seguir siendo útil en HTML estático prerenderizado (`SSR_STATIC`), sin JavaScript, y conservar íntegro el contenido semántico para lectores ATS. JavaScript solo añade la mejora progresiva después de hidratar. Si la hidratación falla, las rutas, fichas en línea y formularios siguen legibles y navegables.
 
 Las animaciones se limitan a `transform` y `opacity`; no se animan layout, dimensiones, sombras ni color. `prefers-reduced-motion: reduce` desactiva el marquee continuo y el fondo animado. En `(pointer: coarse)` no se instala ni se ejecuta el fondo reactivo. El fondo solo entra en estado `INTERACTIVE_POINTER` después de hidratar en un dispositivo no táctil, sin preferencia de movimiento reducido y sin error de ejecución. El estado estático es siempre el fallback.
 
@@ -16,20 +16,22 @@ Los contrastes se calcularon con la fórmula de luminancia relativa de WCAG. Los
 
 | Token semántico | Hex | Uso y contraste aproximado |
 | --- | --- | --- |
-| `--color-bg` | `#0F131C` | Fondo base. Texto primario: 16.75:1; secundario: 10.91:1. |
-| `--color-surface` | `#181C24` | Tarjetas y secciones. Texto secundario: 10.02:1. |
-| `--color-surface-elevated` | `#1C2028` | Paneles, popovers y modal. Texto secundario: 9.58:1. |
-| `--color-text-primary` | `#F4F2FA` | Títulos y cuerpo principal. 16.75:1 sobre `--color-bg`; 15.38:1 sobre `--color-surface`. |
-| `--color-text-secondary` | `#CBC3D7` | Descripciones y metadatos. 10.91:1 sobre fondo; 10.02:1 sobre superficie. |
-| `--color-accent` | `#D0BCFF` | Enlaces, CTA y selección. 10.90:1 sobre fondo; 10.01:1 sobre superficie. |
-| `--color-accent-hover` | `#E9DDFF` | Texto o icono de acento en hover. 14.38:1 sobre fondo; 13.21:1 sobre superficie. |
-| `--color-border` | `#958EA0` | Límites de controles y tarjetas. 5.89:1 sobre fondo; 5.41:1 sobre superficie. |
-| `--color-success` | `#4EDEA3` | Texto e iconos de éxito. 10.88:1 sobre fondo; 10.00:1 sobre superficie. |
-| `--color-error` | `#FFB4AB` | Texto e iconos de error. 10.94:1 sobre fondo; 10.05:1 sobre superficie. |
-| `--color-focus-ring` | `#D0BCFF` | Anillo de foco de 2 px, separado visualmente del control. 10.90:1 sobre fondo; 10.01:1 sobre superficie. |
-| `--color-on-accent` | `#23005C` | Texto de CTA rellenos con `--color-accent`; 10.05:1 sobre el acento. |
+| `--color-bg` | `#0A0910` | Fondo base. |
+| `--color-surface` | `#15131D` | Campos y superficies discretas. |
+| `--color-surface-elevated` | `#201D2B` | Popovers y modal. |
+| `--color-text-primary` | `#F8F7FC` | Títulos y cuerpo principal. 18.60:1 sobre fondo; 17.24:1 sobre superficie. |
+| `--color-text-secondary` | `#C7C3D1` | Descripciones y metadatos. 11.47:1 sobre fondo; 10.64:1 sobre superficie. |
+| `--color-accent` | `#A698FF` | Enlaces, CTA y selección. 8.08:1 sobre fondo; 7.49:1 sobre superficie. |
+| `--color-accent-hover` | `#C2B8FF` | Acento en hover. 10.94:1 sobre fondo; 10.15:1 sobre superficie. |
+| `--color-accent-cool` | `#72D8C6` | Matiz decorativo del halo interactivo; no se usa para texto. |
+| `--color-accent-warm` | `#FF88C2` | Matiz decorativo del halo interactivo; no se usa para texto. |
+| `--color-border` | `#686275` | Límites de controles y separadores. 3.39:1 sobre fondo; 3.14:1 sobre superficie. |
+| `--color-success` | `#4EDEA3` | Texto e iconos de éxito. 11.61:1 sobre fondo; 10.76:1 sobre superficie. |
+| `--color-error` | `#FFB4AB` | Texto e iconos de error. 11.67:1 sobre fondo; 10.82:1 sobre superficie. |
+| `--color-focus-ring` | `#A698FF` | Anillo de foco de 2 px; 8.08:1 sobre fondo. |
+| `--color-on-accent` | `#18132E` | Texto de CTA rellenos con `--color-accent`; 7.30:1 sobre el acento. |
 
-Los CTA rellenos con `--color-accent` usan texto `--color-on-accent`. No comunicar estado únicamente con color: acompañar error, éxito y selección con texto, icono, borde o estado semántico. El borde decorativo no sustituye el indicador de foco.
+Los CTA rellenos con `--color-accent` usan texto `--color-on-accent`. Verificar contraste WCAG de cada estado con los tokens vigentes. No comunicar estado únicamente con color: acompañar error, éxito y selección con texto, icono, borde o estado semántico. El borde decorativo no sustituye el indicador de foco.
 
 ## 3. Tipografía y jerarquía
 
@@ -70,7 +72,7 @@ Todo componente conserva la misma semántica y orden de contenido en `/` y `/en`
 | Filtros de catálogo y modal progresivo | En SSR los filtros no ocultan tarjetas y cada enlace abre la ficha en línea. Solo tras hidratar se habilita el filtrado y modal; conservar fallback completo si falla JS. Modal con nombre accesible, foco contenido, cierre Escape y retorno del foco al activador. | `default`; `hover` y `focus-visible` en controles; `disabled` durante inicialización o sin opciones; `loading` mientras hidrata; `empty` mensaje localizado al no haber coincidencias; `error` conserva catálogo estático; `success` filtros aplicados o ficha abierta. |
 | Formulario de contacto | Renderizado estático en ambas rutas; `<label>` explícito asociado a cada campo; nota de privacidad visible en todo momento. Submit empieza `disabled` en SSR y se habilita solo tras hidratar. Incluir `<noscript>` localizado que explica la limitación. Honeypot solo cliente; payload de API solo `nombre`, `email`, `mensaje`; endpoint proviene de variable de entorno, nunca de un enlace visible. | `default`: `IDLE`; `hover` / `focus-visible` en campos y botón; `disabled` en SSR y durante envío; `loading`: mensaje localizado, contemplando cold start y evitando duplicados; `empty`: errores de validación por campo; `error`: validación o red localizada, valores conservados y reintento; `success`: confirmación localizada y formulario en estado final claro. |
 | Marquee SVG de tecnologías | Cada icono a color se acompaña del nombre en texto plano indexable en SSR. Pausa en `:hover`, `:focus-within` y al tocar/activar en táctil. Movimiento solo por `transform`; el texto se conserva si se reduce movimiento. | `default`: quieto en SSR y movimiento opcional tras hidratar; `hover`/`focus-visible`: pausa; `disabled`: estático con movimiento reducido o toque; `loading`: no requerido; `empty`: omitir sección; `error`: lista textual sigue visible si falla SVG; `success`: iconos y texto cargados. |
-| Fondo reactivo | `SSR_STATIC` dibuja únicamente el fondo estático. Tras hidratar, habilitar `INTERACTIVE_POINTER` solo con puntero fino, movimiento permitido y sin error. Cambiar solo `transform`/`opacity`. No registrar listeners en táctil ni con movimiento reducido. | `default`: estático; `hover`: responde suavemente al cursor dentro de los límites establecidos por el contrato técnico; `focus-visible`: no aplica; `disabled`: táctil/reducción de movimiento; `loading`: estático durante hidratación; `empty`: sin adorno si no aporta; `error`: `STATIC_FALLBACK` y limpieza de listeners; `success`: seguimiento activo en escritorio compatible. |
+| Fondo reactivo | `SSR_STATIC` omite el halo. Tras hidratar, habilitar `INTERACTIVE_POINTER` solo con `(hover: hover) and (pointer: fine)`, movimiento permitido y sin error. El halo multicolor sigue el puntero en pasos de 5 % y actualiza `transform` como máximo una vez por frame; transición y visibilidad usan solo `transform`/`opacity`. No registrar listeners de puntero en táctil ni con movimiento reducido. | `default`: fondo estático; `hover`: halo de violeta, menta y rosa bajo el cursor; `focus-visible`: no aplica; `disabled`: táctil/reducción de movimiento; `loading`: estático durante hidratación; `error`: `STATIC_FALLBACK` sin listeners; `success`: seguimiento activo en escritorio compatible. |
 
 ### Reglas comunes de estado
 

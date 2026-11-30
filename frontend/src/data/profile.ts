@@ -24,12 +24,12 @@ export const profile: LocalizedRecord<LocalizedProfileContent> = {
   es: {
     headline: 'Ingeniero de Software Full-Stack',
     summary:
-      'Construye sistemas de extremo a extremo con React y TypeScript, APIs REST con Java Spring Boot y Python/FastAPI, PostgreSQL y soluciones de IA como RAG, agentes y automatización. El CV también documenta trabajo con Docker y despliegues en OCI, Render y Cloudflare.',
+      'Diseña y desarrolla productos full stack con React, Java y Python. Integra APIs, datos e inteligencia artificial para resolver problemas reales.',
   },
   en: {
     headline: 'Full-Stack Software Engineer',
     summary:
-      'Builds end-to-end systems with React and TypeScript, REST APIs using Java Spring Boot and Python/FastAPI, PostgreSQL, and AI solutions such as RAG, agents, and automation. The CV also documents work with Docker and deployments on OCI, Render, and Cloudflare.',
+      'Designs and builds full-stack products with React, Java, and Python. Integrates APIs, data, and artificial intelligence to solve real problems.',
   },
 }
 

@@ -89,6 +89,16 @@ const filters: {
   ],
 }
 
+const projectOrder = [
+  'mediflow',
+  'tzompcomer',
+  'divertikids',
+  'finshield-ai',
+  'automatizacion-n8n',
+  'sunnyside-boutique',
+  'casa-zompantzi',
+]
+
 const copy = {
   es: {
     title: 'Proyectos',
@@ -262,7 +272,9 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
       aria-labelledby="projects-title"
     >
       <div className={styles.sectionHeading}>
-        <h2 id="projects-title">{text.title}</h2>
+        <h2 id="projects-title">
+          <span aria-hidden="true">🚀</span> {text.title}
+        </h2>
       </div>
 
       {enhanced && (
@@ -326,63 +338,58 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
       )}
 
       <div className={styles.grid}>
-        {projects.map((project) => {
-          const content = project.locales[locale]
-          const media = project.mediaId
-            ? mediaCatalog.assets.find((asset) => asset.id === project.mediaId)
-            : undefined
-          const matches = visibleProjects.includes(project)
-
-          return (
-            <article
-              className={styles.project}
-              hidden={enhanced && !matches}
-              key={project.slug}
-            >
-              <div className={styles.projectIntro}>
-                <div>
-                  <h3>{content.title}</h3>
-                  <p>{content.summary}</p>
-                </div>
-                <a
-                  className={styles.detailLink}
-                  href={`#${project.slug}`}
-                  onClick={(event) => openProject(event, project)}
-                >
-                  {text.fullDetails}
-                </a>
-              </div>
-
-              <section
-                className={styles.details}
-                id={project.slug}
-                aria-labelledby={`${project.slug}-title`}
-              >
-                <h4 id={`${project.slug}-title`}>{content.title}</h4>
-                {media && (
-                  <figure className={previewStyles.projectPreview}>
-                    <div className={previewStyles.screen}>
-                      <div
-                        className={previewStyles.camera}
-                        aria-hidden="true"
-                      />
-                      <div className={previewStyles.viewport}>
-                        <ProjectPreviewImage asset={media} locale={locale} />
-                      </div>
-                    </div>
-                    <div className={previewStyles.hinge} aria-hidden="true" />
-                    <div className={previewStyles.base} aria-hidden="true">
-                      <div className={previewStyles.trackpad} />
-                    </div>
-                  </figure>
-                )}
-                <ProjectFacts project={project} locale={locale} />
-                <ProjectLinks project={project} locale={locale} />
-                <ProjectPermalinkButton slug={project.slug} locale={locale} />
-              </section>
-            </article>
+        {[...projects]
+          .sort(
+            (left, right) =>
+              projectOrder.indexOf(left.slug) -
+              projectOrder.indexOf(right.slug),
           )
-        })}
+          .map((project) => {
+            const content = project.locales[locale]
+            const media = project.mediaId
+              ? mediaCatalog.assets.find(
+                  (asset) => asset.id === project.mediaId,
+                )
+              : undefined
+            const matches = visibleProjects.includes(project)
+
+            return (
+              <article
+                className={styles.project}
+                hidden={enhanced && !matches}
+                key={project.slug}
+              >
+                <div className={styles.projectIntro}>
+                  <div>
+                    <h3 id={`${project.slug}-title`}>{content.title}</h3>
+                    <p>{content.summary}</p>
+                  </div>
+                  <a
+                    className={styles.detailLink}
+                    href={`#${project.slug}`}
+                    onClick={(event) => openProject(event, project)}
+                  >
+                    {text.fullDetails}
+                  </a>
+                </div>
+
+                <section
+                  className={styles.details}
+                  id={project.slug}
+                  aria-labelledby={`${project.slug}-title`}
+                >
+                  {media && (
+                    <figure className={previewStyles.projectPreview}>
+                      <ProjectPreviewImage asset={media} locale={locale} />
+                    </figure>
+                  )}
+                  <ProjectFacts project={project} locale={locale} />
+                  <ProjectLinks project={project} locale={locale} />
+                  <ProjectPermalinkButton slug={project.slug} locale={locale} />
+                </section>
+              </article>
+            )
+          })}
       </div>
 
       <dialog
@@ -404,16 +411,7 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
             </div>
             {activeMedia && (
               <figure className={previewStyles.projectPreview}>
-                <div className={previewStyles.screen}>
-                  <div className={previewStyles.camera} aria-hidden="true" />
-                  <div className={previewStyles.viewport}>
-                    <ProjectPreviewImage asset={activeMedia} locale={locale} />
-                  </div>
-                </div>
-                <div className={previewStyles.hinge} aria-hidden="true" />
-                <div className={previewStyles.base} aria-hidden="true">
-                  <div className={previewStyles.trackpad} />
-                </div>
+                <ProjectPreviewImage asset={activeMedia} locale={locale} />
               </figure>
             )}
             <ProjectFacts project={activeProject} locale={locale} />
