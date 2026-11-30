@@ -3,16 +3,6 @@
   scroll-margin-top: var(--space-section);
 }
 
-.sectionHeading {
-  align-items: end;
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--space-group);
-  padding-bottom: var(--space-tight);
-}
-
-.sectionHeading h2,
 .dialogHeading h2 {
   font-size: clamp(1.75rem, 3.5vw, 2rem);
   letter-spacing: -0.02em;
@@ -99,12 +89,15 @@
 .grid {
   display: grid;
   gap: var(--space-group);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .project {
-  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
   min-width: 0;
-  padding-block: var(--space-group) var(--space-section);
+  overflow: hidden;
 }
 
 .project[hidden] {
@@ -112,10 +105,12 @@
 }
 
 .projectIntro {
-  align-items: start;
-  display: grid;
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-group);
-  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: space-between;
+  padding: var(--space-group) var(--space-group) 0;
 }
 
 .projectIntro h3,
@@ -125,6 +120,8 @@
   line-height: 1.4;
   margin: 0;
 }
+
+.projectIntro h3 { color: var(--color-accent-hover); }
 
 .projectIntro p {
   color: var(--color-text-secondary);
@@ -140,15 +137,14 @@
 }
 
 .details {
-  align-items: start;
   display: grid;
-  gap: var(--space-grid);
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  margin-top: var(--space-group);
+  gap: var(--space-group);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-control) var(--space-group) var(--space-group);
   scroll-margin-top: var(--space-group);
 }
 
-.details > :global(.project-permalink) { grid-column: 2; }
+.details > :global(.project-permalink) { grid-column: 1; }
 
 .facts {
   display: grid;
@@ -224,13 +220,9 @@
     margin-block: var(--space-mobile-section);
   }
 
-  .project {
-    padding-block: var(--space-group) var(--space-mobile-section);
-  }
+  .grid { grid-template-columns: minmax(0, 1fr); }
 
-  .projectIntro {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .projectIntro { padding: var(--space-mobile-group) var(--space-mobile-group) 0; }
 
   .detailLink {
     justify-self: start;
@@ -241,8 +233,7 @@
     gap: var(--space-micro);
   }
 
-  .details { grid-template-columns: minmax(0, 1fr); gap: var(--space-group); }
-  .details > :global(.project-permalink) { grid-column: auto; }
+  .details { gap: var(--space-group); padding: var(--space-control) var(--space-mobile-group) var(--space-mobile-group); }
 
   .facts dd + dt {
     margin-top: var(--space-tight);

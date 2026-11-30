@@ -15,7 +15,8 @@
     radial-gradient(circle at 38% 36%, color-mix(in srgb, var(--color-accent) 46%, transparent) 0, transparent 48%),
     radial-gradient(circle at 66% 61%, color-mix(in srgb, var(--color-accent-cool) 34%, transparent) 0, transparent 52%),
     radial-gradient(circle at 56% 72%, color-mix(in srgb, var(--color-accent-warm) 25%, transparent) 0, transparent 58%);
-  height: min(88vw, 64rem);
+  border-radius: 50%;
+  height: min(72vw, 36rem);
   left: 50%;
   opacity: 0;
   position: absolute;

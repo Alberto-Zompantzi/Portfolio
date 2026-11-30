@@ -118,7 +118,7 @@ test.describe('progressive project controls', () => {
     )
   })
 
-  test('moves the colored glow to the desktop pointer position', async ({
+  test('moves the circular colored glow to the desktop pointer position', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -131,6 +131,7 @@ test.describe('progressive project controls', () => {
     await expect(glow).toHaveAttribute('data-x', '10')
     await expect(glow).toHaveAttribute('data-y', '20')
     await expect(glow).toHaveCSS('opacity', '0.46')
+    await expect(glow).toHaveCSS('border-radius', '50%')
     await page.mouse.move(1152, 640)
     await expect(glow).toHaveAttribute('data-x', '90')
     await expect(glow).toHaveAttribute('data-y', '80')
@@ -151,7 +152,7 @@ test.describe('progressive project controls', () => {
     }
   })
 
-  test('keeps the marquee and background static for a coarse pointer', async ({
+  test('keeps the technology list static and disables the background on touch', async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -161,11 +162,37 @@ test.describe('progressive project controls', () => {
     const page = await context.newPage()
     await page.goto('/', { waitUntil: 'domcontentloaded' })
 
+    await expect(page.locator('#stack li')).toHaveCount(9)
     await expect(
       page.getByRole('button', { name: 'Pausar movimiento' }),
     ).toHaveCount(0)
     await expect(page.locator('[data-interactive="false"]')).toHaveCount(1)
 
     await context.close()
+  })
+
+  test('shows the full n8n preview and provides keyboard accessible experience tabs', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const n8n = page.locator(
+      '#projects article:has(section#automatizacion-n8n) figure',
+    )
+    await expect(n8n).toHaveCSS('aspect-ratio', '929 / 140')
+    await expect(n8n.locator('img')).toHaveCSS('object-fit', 'contain')
+
+    const tabs = page.getByRole('tablist', { name: 'Experiencia profesional' })
+    await expect(tabs).toBeVisible()
+    const firstTab = tabs.getByRole('tab').first()
+    await firstTab.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(tabs.getByRole('tab').nth(1)).toBeFocused()
+    await expect(tabs.getByRole('tab').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(
+      page.getByRole('button', { name: /Pausar movimiento/i }),
+    ).toHaveCount(0)
   })
 })

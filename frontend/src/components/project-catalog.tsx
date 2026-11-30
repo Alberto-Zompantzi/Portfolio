@@ -8,6 +8,7 @@ import styles from './project-catalog.module.css'
 import { ProjectPermalinkButton } from './project-permalink-button'
 import previewStyles from './project-preview.module.css'
 import { ProjectPreviewImage } from './project-preview-image'
+import { SectionHeading } from './section-heading'
 
 type Locale = 'es' | 'en'
 type StackTag =
@@ -271,11 +272,11 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
       id="projects"
       aria-labelledby="projects-title"
     >
-      <div className={styles.sectionHeading}>
-        <h2 id="projects-title">
-          <span aria-hidden="true">🚀</span> {text.title}
-        </h2>
-      </div>
+      <SectionHeading
+        id="projects-title"
+        label={text.title}
+        title={locale === 'es' ? 'Trabajo destacado' : 'Featured work'}
+      />
 
       {enhanced && (
         <div className={styles.filterPanel}>
@@ -359,6 +360,13 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
                 hidden={enhanced && !matches}
                 key={project.slug}
               >
+                {media && (
+                  <figure
+                    className={`${previewStyles.projectPreview} ${project.slug === 'automatizacion-n8n' ? previewStyles.n8nPreview : ''}`}
+                  >
+                    <ProjectPreviewImage asset={media} locale={locale} />
+                  </figure>
+                )}
                 <div className={styles.projectIntro}>
                   <div>
                     <h3 id={`${project.slug}-title`}>{content.title}</h3>
@@ -378,11 +386,6 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
                   id={project.slug}
                   aria-labelledby={`${project.slug}-title`}
                 >
-                  {media && (
-                    <figure className={previewStyles.projectPreview}>
-                      <ProjectPreviewImage asset={media} locale={locale} />
-                    </figure>
-                  )}
                   <ProjectFacts project={project} locale={locale} />
                   <ProjectLinks project={project} locale={locale} />
                   <ProjectPermalinkButton slug={project.slug} locale={locale} />
