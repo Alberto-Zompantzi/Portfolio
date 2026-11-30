@@ -27,6 +27,8 @@ const copy = {
     educationLabel: 'Trayectoria académica',
     footer: 'Portafolio profesional de',
     contact: 'Contacto',
+    projectsAction: 'Ver proyectos',
+    cvAction: 'Descargar CV en español',
   },
   en: {
     skip: 'Skip to content',
@@ -38,6 +40,8 @@ const copy = {
     educationLabel: 'Education history',
     footer: 'Professional portfolio of',
     contact: 'Contact',
+    projectsAction: 'View projects',
+    cvAction: 'Download CV in Spanish',
   },
 } as const
 
@@ -66,9 +70,9 @@ export function ProfilePage({
           <span>Alberto Zompantzi</span>
         </a>
         <nav className="site-navigation" aria-label={text.navigation}>
+          <a href="#projects">{locale === 'es' ? 'Proyectos' : 'Projects'}</a>
           <a href="#experience">{text.experience}</a>
           <a href="#education">{text.education}</a>
-          <a href="#projects">{locale === 'es' ? 'Proyectos' : 'Projects'}</a>
           <a href="#contact">{text.contact}</a>
         </nav>
         <nav className="language-navigation" aria-label={text.language}>
@@ -95,17 +99,24 @@ export function ProfilePage({
         <section className="hero" aria-labelledby="profile-title">
           <div className="hero-copy">
             <p className="hero-role">{profile.headline}</p>
-            <h1 id="profile-title">Alberto Zompantzi</h1>
+            <h1 id="profile-title">
+              Alberto <span>Zompantzi</span>
+            </h1>
             <p className="hero-summary">{profile.summary}</p>
-            {locale === 'es' && (
-              <a
-                className="primary-action"
-                href={mediaCatalog.cv.url}
-                aria-label={mediaCatalog.cv.ariaLabel}
-              >
-                Descargar CV en español <span aria-hidden="true">↓</span>
+            <div className="hero-actions">
+              <a className="primary-action" href="#projects">
+                {text.projectsAction} <span aria-hidden="true">↘</span>
               </a>
-            )}
+              {locale === 'es' && (
+                <a
+                  className="secondary-action"
+                  href={mediaCatalog.cv.url}
+                  aria-label={mediaCatalog.cv.ariaLabel}
+                >
+                  {text.cvAction} <span aria-hidden="true">↓</span>
+                </a>
+              )}
+            </div>
           </div>
           {portrait && (
             <div className="hero-portrait">
@@ -120,6 +131,8 @@ export function ProfilePage({
           )}
         </section>
 
+        <TechMarquee locale={locale} />
+        <ProjectCatalog locale={locale} />
         <section
           className="content-section"
           id="experience"
@@ -160,8 +173,6 @@ export function ProfilePage({
           </ol>
         </section>
 
-        <ProjectCatalog locale={locale} />
-        <TechMarquee locale={locale} />
         <ContactForm locale={locale} />
       </main>
 

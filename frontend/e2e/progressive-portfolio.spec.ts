@@ -76,9 +76,11 @@ test.describe('progressive project controls', () => {
       .first()
     await trigger.click()
 
-    const dialog = page.getByRole('dialog', { name: 'Ficha de FinShield AI' })
+    const dialog = page.getByRole('dialog', { name: 'Ficha de MediFlow' })
     await expect(dialog).toBeVisible()
-    await expect(dialog.locator('dd').first()).toContainText('Agente RAG')
+    await expect(dialog.locator('dd').first()).toContainText(
+      'procesa documentos',
+    )
 
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()

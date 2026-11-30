@@ -4,7 +4,7 @@ Especificación visual y de interacción para las rutas estáticas bilingües `/
 
 ## 1. Visión estética, referentes y arquitectura
 
-La interfaz combina la lectura editorial directa, el espacio negativo y la jerarquía limpia de [Paula Reixach](https://paulareixach.github.io/) con la identidad técnica, la voz fullstack y los detalles de ingeniería del [portafolio de Alberto](https://albertozompantzi-portfolio.pages.dev/). El resultado prioriza contenido comprobable, narrativa breve, tipografía expresiva y señales técnicas puntuales. Evita la acumulación de badges, paneles decorativos, brillos y datos de interfaz que compitan con el contenido.
+La interfaz toma como referencia visual principal [el portafolio de Paula Reixach](https://paulareixach.github.io/): fondo casi negro, espacio negativo, tipografía editorial de gran escala, retrato protagonista y acento violeta. Conserva la identidad técnica y el contenido comprobable del [portafolio de Alberto](https://albertozompantzi-portfolio.pages.dev/). Evita la acumulación de badges, paneles decorativos, brillos y datos de interfaz que compitan con el contenido.
 
 El diseño tiene un único modo oscuro, con planos tonales sobrios, acento violeta moderado y verde reservado para confirmaciones. La composición debe seguir siendo útil en HTML estático prerenderizado (`SSR_STATIC`), sin JavaScript, y conservar íntegro el contenido semántico para lectores ATS. JavaScript solo añade la mejora progresiva después de hidratar. Si la hidratación falla, las rutas, fichas en línea y formularios siguen legibles y navegables.
 
@@ -16,20 +16,20 @@ Los contrastes se calcularon con la fórmula de luminancia relativa de WCAG. Los
 
 | Token semántico | Hex | Uso y contraste aproximado |
 | --- | --- | --- |
-| `--color-bg` | `#0F131C` | Fondo base. Texto primario: 16.75:1; secundario: 10.91:1. |
-| `--color-surface` | `#181C24` | Tarjetas y secciones. Texto secundario: 10.02:1. |
-| `--color-surface-elevated` | `#1C2028` | Paneles, popovers y modal. Texto secundario: 9.58:1. |
-| `--color-text-primary` | `#F4F2FA` | Títulos y cuerpo principal. 16.75:1 sobre `--color-bg`; 15.38:1 sobre `--color-surface`. |
-| `--color-text-secondary` | `#CBC3D7` | Descripciones y metadatos. 10.91:1 sobre fondo; 10.02:1 sobre superficie. |
-| `--color-accent` | `#D0BCFF` | Enlaces, CTA y selección. 10.90:1 sobre fondo; 10.01:1 sobre superficie. |
-| `--color-accent-hover` | `#E9DDFF` | Texto o icono de acento en hover. 14.38:1 sobre fondo; 13.21:1 sobre superficie. |
-| `--color-border` | `#958EA0` | Límites de controles y tarjetas. 5.89:1 sobre fondo; 5.41:1 sobre superficie. |
+| `--color-bg` | `#0A0910` | Fondo base. |
+| `--color-surface` | `#15131D` | Campos y superficies discretas. |
+| `--color-surface-elevated` | `#201D2B` | Popovers y modal. |
+| `--color-text-primary` | `#F8F7FC` | Títulos y cuerpo principal. |
+| `--color-text-secondary` | `#C7C3D1` | Descripciones y metadatos. |
+| `--color-accent` | `#A698FF` | Enlaces, CTA y selección. |
+| `--color-accent-hover` | `#C2B8FF` | Acento en hover. |
+| `--color-border` | `#625D70` | Límites de controles y separadores. |
 | `--color-success` | `#4EDEA3` | Texto e iconos de éxito. 10.88:1 sobre fondo; 10.00:1 sobre superficie. |
 | `--color-error` | `#FFB4AB` | Texto e iconos de error. 10.94:1 sobre fondo; 10.05:1 sobre superficie. |
-| `--color-focus-ring` | `#D0BCFF` | Anillo de foco de 2 px, separado visualmente del control. 10.90:1 sobre fondo; 10.01:1 sobre superficie. |
-| `--color-on-accent` | `#23005C` | Texto de CTA rellenos con `--color-accent`; 10.05:1 sobre el acento. |
+| `--color-focus-ring` | `#A698FF` | Anillo de foco de 2 px, separado visualmente del control. |
+| `--color-on-accent` | `#18132E` | Texto de CTA rellenos con `--color-accent`. |
 
-Los CTA rellenos con `--color-accent` usan texto `--color-on-accent`. No comunicar estado únicamente con color: acompañar error, éxito y selección con texto, icono, borde o estado semántico. El borde decorativo no sustituye el indicador de foco.
+Los CTA rellenos con `--color-accent` usan texto `--color-on-accent`. Verificar contraste WCAG de cada estado con los tokens vigentes. No comunicar estado únicamente con color: acompañar error, éxito y selección con texto, icono, borde o estado semántico. El borde decorativo no sustituye el indicador de foco.
 
 ## 3. Tipografía y jerarquía
 
