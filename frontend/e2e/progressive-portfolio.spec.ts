@@ -29,9 +29,11 @@ test.describe('static reading without JavaScript', () => {
       .evaluateAll((sections) => sections.map((section) => section.id))
     expect(renderedOrder).toEqual(expectedOrder)
 
-    await expect(
-      page.getByRole('link', { name: /Descargar CV en español/ }),
-    ).toHaveAttribute('href', /\.pdf/)
+    const spanishCvLinks = page.getByRole('link', {
+      name: /Descargar CV en español/,
+    })
+    await expect(spanishCvLinks).toHaveCount(2)
+    await expect(spanishCvLinks.first()).toHaveAttribute('href', /\.pdf/)
     await expect(page.locator('select')).toHaveCount(0)
 
     await page.goto('/en/', { waitUntil: 'domcontentloaded' })
@@ -102,6 +104,40 @@ test.describe('progressive project controls', () => {
     ).toBeFocused()
   })
 
+  test('keeps mobile header controls and the disclosure menu operable', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+    const menu = page.locator('.mobile-menu')
+    await expect(menu.locator('summary')).toHaveAttribute(
+      'aria-label',
+      'Abrir navegación',
+    )
+    await expect(
+      page.getByRole('button', { name: 'Cambiar tema' }),
+    ).toBeVisible()
+    await expect(page.locator('#navbar .nav-cv')).toBeVisible()
+
+    await menu.locator('summary').click()
+    await expect(menu).toHaveAttribute('open', '')
+    await menu.getByRole('link', { name: 'Proyectos' }).click()
+    await expect(page).toHaveURL(/#projects$/)
+    await expect(menu).not.toHaveAttribute('open', '')
+    await expect(menu.locator('summary')).toHaveAttribute(
+      'aria-label',
+      'Abrir navegación',
+    )
+
+    const startingTheme = await page.locator('html').getAttribute('data-theme')
+    await page.getByRole('button', { name: 'Cambiar tema' }).click()
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      startingTheme === 'dark' ? 'light' : 'dark',
+    )
+  })
+
   test('does not activate motion when reduced motion is requested', async ({
     page,
   }) => {
@@ -130,7 +166,7 @@ test.describe('progressive project controls', () => {
     await page.mouse.move(128, 160)
     await expect(glow).toHaveAttribute('data-x', '10')
     await expect(glow).toHaveAttribute('data-y', '20')
-    await expect(glow).toHaveCSS('opacity', '0.46')
+    await expect(glow).toHaveCSS('opacity', '1')
     await page.mouse.move(1152, 640)
     await expect(glow).toHaveAttribute('data-x', '90')
     await expect(glow).toHaveAttribute('data-y', '80')
@@ -141,7 +177,7 @@ test.describe('progressive project controls', () => {
   }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
 
-    for (const width of [360, 768, 1280]) {
+    for (const width of [360, 390, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 })
       const dimensions = await page.evaluate(() => ({
         client: document.documentElement.clientWidth,

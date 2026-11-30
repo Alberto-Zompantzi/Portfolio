@@ -1,3 +1,4 @@
+import Script from 'next/script'
 import type { ReactNode } from 'react'
 import '../contact.css'
 
@@ -5,7 +6,7 @@ export default function EnglishRootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link href="https://fonts.googleapis.com" rel="preconnect" />
         <link
@@ -18,7 +19,10 @@ export default function EnglishRootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
+      </body>
     </html>
   )
 }
