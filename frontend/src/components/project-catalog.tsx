@@ -101,6 +101,7 @@ const projectOrder = [
 
 const copy = {
   es: {
+    category: 'Proyectos',
     title: 'Proyectos',
     filters: 'Filtrar proyectos',
     stack: 'Tecnología',
@@ -125,6 +126,7 @@ const copy = {
     dialog: (title: string) => `Ficha de ${title}`,
   },
   en: {
+    category: 'Projects',
     title: 'Projects',
     filters: 'Filter projects',
     stack: 'Technology',
@@ -272,9 +274,8 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
       aria-labelledby="projects-title"
     >
       <div className={styles.sectionHeading}>
-        <h2 id="projects-title">
-          <span aria-hidden="true">🚀</span> {text.title}
-        </h2>
+        <span className="kicker">{text.category}</span>
+        <h2 id="projects-title">{text.title}</h2>
       </div>
 
       {enhanced && (
@@ -360,17 +361,32 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
                 key={project.slug}
               >
                 <div className={styles.projectIntro}>
-                  <div>
+                  {media && (
+                    <figure className={previewStyles.projectPreview}>
+                      <ProjectPreviewImage asset={media} locale={locale} />
+                    </figure>
+                  )}
+                  <div className={styles.projectCopy}>
                     <h3 id={`${project.slug}-title`}>{content.title}</h3>
                     <p>{content.summary}</p>
+                    <ul className={styles.projectTags} aria-label={text.stack}>
+                      {project.stackTags.map((tag) => {
+                        const option = filters.stack.find(
+                          (entry) => entry.value === (tag as StackTag),
+                        )
+                        return option ? (
+                          <li key={tag}>{option[locale]}</li>
+                        ) : null
+                      })}
+                    </ul>
+                    <a
+                      className={styles.detailLink}
+                      href={`#${project.slug}`}
+                      onClick={(event) => openProject(event, project)}
+                    >
+                      {text.fullDetails} <span aria-hidden="true">→</span>
+                    </a>
                   </div>
-                  <a
-                    className={styles.detailLink}
-                    href={`#${project.slug}`}
-                    onClick={(event) => openProject(event, project)}
-                  >
-                    {text.fullDetails}
-                  </a>
                 </div>
 
                 <section
@@ -378,11 +394,6 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
                   id={project.slug}
                   aria-labelledby={`${project.slug}-title`}
                 >
-                  {media && (
-                    <figure className={previewStyles.projectPreview}>
-                      <ProjectPreviewImage asset={media} locale={locale} />
-                    </figure>
-                  )}
                   <ProjectFacts project={project} locale={locale} />
                   <ProjectLinks project={project} locale={locale} />
                   <ProjectPermalinkButton slug={project.slug} locale={locale} />

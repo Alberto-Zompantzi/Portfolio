@@ -15,6 +15,39 @@ const technologies = [
   { name: 'Cloudflare', icon: 'cloudflare-original.svg' },
 ] as const
 
+const technologyGroups = {
+  es: [
+    { title: 'Interfaces', values: ['React', 'TypeScript', 'Next.js'] },
+    { title: 'Servicios', values: ['Java', 'Spring Boot', 'Python'] },
+    { title: 'APIs', values: ['REST'] },
+    {
+      title: 'Inteligencia artificial',
+      values: ['LangChain', 'Google Gemini'],
+    },
+    { title: 'Datos', values: ['PostgreSQL', 'FAISS'] },
+    {
+      title: 'Infraestructura',
+      values: ['Docker', 'Cloudflare', 'Oracle Cloud Infrastructure'],
+    },
+    { title: 'Automatización', values: ['n8n'] },
+  ],
+  en: [
+    { title: 'Interfaces', values: ['React', 'TypeScript', 'Next.js'] },
+    { title: 'Services', values: ['Java', 'Spring Boot', 'Python'] },
+    { title: 'APIs', values: ['REST'] },
+    {
+      title: 'Artificial intelligence',
+      values: ['LangChain', 'Google Gemini'],
+    },
+    { title: 'Data', values: ['PostgreSQL', 'FAISS'] },
+    {
+      title: 'Infrastructure',
+      values: ['Docker', 'Cloudflare', 'Oracle Cloud Infrastructure'],
+    },
+    { title: 'Automation', values: ['n8n'] },
+  ],
+} as const
+
 const copy = {
   es: {
     title: 'Tecnologías',
@@ -81,32 +114,87 @@ export function TechMarquee({ locale }: { locale: 'es' | 'en' }) {
     .join(' ')
 
   return (
-    <section
-      className={styles.section}
-      id="stack"
-      aria-labelledby="technologies-title"
-    >
-      <div className={styles.heading}>
-        <h2 id="technologies-title">
-          <span aria-hidden="true">🧰</span> {text.title}
-        </h2>
-        {motionAllowed && (
-          <button
-            aria-pressed={paused}
-            className={styles.motionButton}
-            onClick={() => setPaused((current) => !current)}
-            type="button"
-          >
-            {paused ? text.resume : text.pause}
-          </button>
-        )}
-      </div>
+    <section className={styles.section} aria-label={text.list}>
+      {motionAllowed && (
+        <button
+          aria-pressed={paused}
+          aria-label={paused ? text.resume : text.pause}
+          className={styles.motionButton}
+          onClick={() => setPaused((current) => !current)}
+          type="button"
+        >
+          {paused ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m8 5 11 7-11 7z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5v14M15 5v14" />
+            </svg>
+          )}
+        </button>
+      )}
       <div className={marqueeClass}>
         <div className={styles.track}>
           <TechnologyList />
           {motionAllowed && <TechnologyList decorative />}
         </div>
       </div>
+    </section>
+  )
+}
+
+export function TechStackSection({ locale }: { locale: 'es' | 'en' }) {
+  const title =
+    locale === 'es' ? 'Tecnologías que utilizo' : 'Technologies I use'
+  const groupList = technologyGroups[locale]
+
+  return (
+    <section
+      className={styles.stackSection}
+      id="stack"
+      aria-labelledby="stack-title"
+    >
+      <header className={styles.stackHeading}>
+        <span className="kicker">
+          {locale === 'es' ? 'Habilidades' : 'Skills'}
+        </span>
+        <h2 id="stack-title">{title}</h2>
+      </header>
+      <ul className={styles.stackGroups}>
+        {groupList.map((group) => (
+          <li className={styles.stackGroup} key={group.title}>
+            <h3>{group.title}</h3>
+            <ul>
+              {group.values.map((value) => {
+                const icon = technologies.find(
+                  (technology) => technology.name === value,
+                )?.icon
+                return (
+                  <li key={value}>
+                    {icon && (
+                      // biome-ignore lint/performance/noImgElement: these local, decorative technology icons are served directly beside their searchable text labels.
+                      <img
+                        alt=""
+                        height="28"
+                        loading="lazy"
+                        src={`/icons/devicon-v2.16.0/${icon}`}
+                        width="28"
+                      />
+                    )}
+                    <span>{value}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.stackNote}>
+        {locale === 'es'
+          ? 'Tecnologías documentadas en los proyectos del portafolio.'
+          : 'Technologies documented in the portfolio projects.'}
+      </p>
     </section>
   )
 }
