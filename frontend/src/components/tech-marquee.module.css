@@ -1,44 +1,62 @@
 .section {
-  margin-block: var(--space-section);
-  scroll-margin-top: var(--space-section);
-}
-
-.list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-control);
-  list-style: none;
-  margin: var(--space-group) 0 0;
-  padding: 0;
-}
-
-.tag {
   align-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  color: var(--color-text-primary);
-  display: inline-flex;
-  gap: var(--space-tight);
-  min-height: 44px;
-  padding: var(--space-tight) var(--space-control);
-  white-space: nowrap;
+  background: var(--color-bg-alt);
+  border-block: 1px solid var(--color-border);
+  display: flex;
+  margin: 0 calc(50% - 50vw);
+  min-height: 64px;
+  overflow: hidden;
+  position: relative;
+  width: 100vw;
 }
 
-.tag img {
-  display: block;
-  flex: 0 0 auto;
-  height: 24px;
-  object-fit: contain;
-  width: 24px;
+.motionButton {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-faint);
+  cursor: pointer;
+  font-size: 12px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-tight);
+  position: absolute;
+  right: var(--space-tight);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
 }
+
+.motionButton:hover { background: var(--color-surface); color: var(--color-text-primary); }
+.marquee { overflow: hidden; padding-block: var(--space-tight); width: 100%; }
+.track { align-items: center; display: flex; width: max-content; }
+.track ul { align-items: center; display: flex; gap: var(--space-grid); list-style: none; margin: 0; padding: 0 var(--space-group); }
+.track li { align-items: center; color: var(--color-text-secondary); display: flex; font-size: 14px; font-weight: 700; gap: var(--space-tight); min-height: 44px; white-space: nowrap; }
+.track img { display: block; flex: 0 0 auto; height: 28px; object-fit: contain; width: 28px; }
+.marqueeMotion .track { animation: technology-scroll 36s linear infinite; }
+.marqueeMotion:hover .track, .marqueeMotion:focus-within .track, .section:focus-within .track, .marqueePaused .track { animation-play-state: paused; }
+
+@keyframes technology-scroll { to { transform: translateX(-50%); } }
+
+.stackSection { margin-block: var(--space-section); scroll-margin-top: 88px; }
+.stackHeading { margin: 0 auto var(--space-grid); max-width: 720px; text-align: center; }
+.stackHeading h2 { color: var(--color-text-primary); font-size: clamp(32px, 4vw, 48px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.15; }
+.stackGroups { display: grid; gap: var(--space-tight); list-style: none; margin-inline: auto; max-width: 900px; }
+.stackGroup { align-items: center; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-panel); display: grid; gap: var(--space-group); grid-template-columns: minmax(10rem, .65fr) minmax(0, 2fr); min-height: 72px; padding: var(--space-control) var(--space-group); }
+.stackGroup h3 { color: var(--color-text-primary); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.stackGroup > ul { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-grid); list-style: none; }
+.stackGroup > ul > li { align-items: center; color: var(--color-text-primary); display: inline-flex; font-weight: 600; gap: var(--space-tight); min-height: 40px; }
+.stackGroup img { flex: none; object-fit: contain; }
+.stackNote { color: var(--color-text-faint); font-size: 14px; margin: var(--space-group) auto 0; max-width: 900px; text-align: center; }
 
 @media (max-width: 767px) {
-  .section {
-    margin-block: var(--space-mobile-section);
-  }
+  .track ul { gap: var(--space-group); }
+  .track li { font-size: 13px; }
+  .stackSection { margin-block: var(--space-mobile-section); }
+  .stackGroup { align-items: start; gap: var(--space-tight); grid-template-columns: minmax(0, 1fr); padding: var(--space-mobile-group); }
+  .stackGroup > ul { gap: var(--space-control) var(--space-group); }
+}
 
-  .list {
-    gap: var(--space-tight);
-  }
+@media (prefers-reduced-motion: reduce) {
+  .marqueeMotion .track { animation: none; }
 }

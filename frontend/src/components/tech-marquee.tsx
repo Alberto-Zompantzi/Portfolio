@@ -1,4 +1,6 @@
-import { SectionHeading } from './section-heading'
+'use client'
+
+import { useEffect, useState } from 'react'
 import styles from './tech-marquee.module.css'
 
 const technologies = [
@@ -13,36 +15,186 @@ const technologies = [
   { name: 'Cloudflare', icon: 'cloudflare-original.svg' },
 ] as const
 
-const copy = {
-  es: { label: 'Stack principal', title: 'Tecnologías que uso' },
-  en: { label: 'Core stack', title: 'Technologies I use' },
+const technologyGroups = {
+  es: [
+    { title: 'Interfaces', values: ['React', 'TypeScript', 'Next.js'] },
+    { title: 'Servicios', values: ['Java', 'Spring Boot', 'Python'] },
+    { title: 'APIs', values: ['REST'] },
+    {
+      title: 'Inteligencia artificial',
+      values: ['LangChain', 'Google Gemini'],
+    },
+    { title: 'Datos', values: ['PostgreSQL', 'FAISS'] },
+    {
+      title: 'Infraestructura',
+      values: ['Docker', 'Cloudflare', 'Oracle Cloud Infrastructure'],
+    },
+    { title: 'Automatización', values: ['n8n'] },
+  ],
+  en: [
+    { title: 'Interfaces', values: ['React', 'TypeScript', 'Next.js'] },
+    { title: 'Services', values: ['Java', 'Spring Boot', 'Python'] },
+    { title: 'APIs', values: ['REST'] },
+    {
+      title: 'Artificial intelligence',
+      values: ['LangChain', 'Google Gemini'],
+    },
+    { title: 'Data', values: ['PostgreSQL', 'FAISS'] },
+    {
+      title: 'Infrastructure',
+      values: ['Docker', 'Cloudflare', 'Oracle Cloud Infrastructure'],
+    },
+    { title: 'Automation', values: ['n8n'] },
+  ],
 } as const
+
+const copy = {
+  es: {
+    title: 'Tecnologías',
+    list: 'Tecnologías utilizadas en proyectos',
+    pause: 'Pausar movimiento',
+    resume: 'Reanudar movimiento',
+  },
+  en: {
+    title: 'Technologies',
+    list: 'Technologies used across projects',
+    pause: 'Pause motion',
+    resume: 'Resume motion',
+  },
+} as const
+
+function TechnologyList({ decorative = false }: { decorative?: boolean }) {
+  return (
+    <ul aria-hidden={decorative || undefined}>
+      {technologies.map((technology) => (
+        <li key={technology.name}>
+          {/* biome-ignore lint/performance/noImgElement: local SVG marks are served directly and remain decorative beside their searchable text names. */}
+          <img
+            alt=""
+            height="32"
+            loading="lazy"
+            src={`/icons/devicon-v2.16.0/${technology.icon}`}
+            width="32"
+          />
+          <span>{technology.name}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function TechMarquee({ locale }: { locale: 'es' | 'en' }) {
   const text = copy[locale]
+  const [motionAllowed, setMotionAllowed] = useState(false)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const coarsePointer = window.matchMedia('(pointer: coarse)')
+    const updateMotion = () => {
+      setMotionAllowed(!reducedMotion.matches && !coarsePointer.matches)
+    }
+
+    updateMotion()
+    reducedMotion.addEventListener('change', updateMotion)
+    coarsePointer.addEventListener('change', updateMotion)
+
+    return () => {
+      reducedMotion.removeEventListener('change', updateMotion)
+      coarsePointer.removeEventListener('change', updateMotion)
+    }
+  }, [])
+
+  const marqueeClass = [
+    styles.marquee,
+    motionAllowed && styles.marqueeMotion,
+    paused && styles.marqueePaused,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <section className={styles.section} aria-label={text.list}>
+      {motionAllowed && (
+        <button
+          aria-pressed={paused}
+          aria-label={paused ? text.resume : text.pause}
+          className={styles.motionButton}
+          onClick={() => setPaused((current) => !current)}
+          type="button"
+        >
+          {paused ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m8 5 11 7-11 7z" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5v14M15 5v14" />
+            </svg>
+          )}
+        </button>
+      )}
+      <div className={marqueeClass}>
+        <div className={styles.track}>
+          <TechnologyList />
+          {motionAllowed && <TechnologyList decorative />}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function TechStackSection({ locale }: { locale: 'es' | 'en' }) {
+  const title =
+    locale === 'es' ? 'Tecnologías que utilizo' : 'Technologies I use'
+  const groupList = technologyGroups[locale]
 
   return (
     <section
-      className={styles.section}
+      className={styles.stackSection}
       id="stack"
       aria-labelledby="stack-title"
     >
-      <SectionHeading id="stack-title" label={text.label} title={text.title} />
-      <ul className={styles.list} aria-label={text.title}>
-        {technologies.map((technology) => (
-          <li className={styles.tag} key={technology.name}>
-            {/* biome-ignore lint/performance/noImgElement: local SVG marks are decorative beside their searchable text names. */}
-            <img
-              alt=""
-              height="24"
-              loading="lazy"
-              src={`/icons/devicon-v2.16.0/${technology.icon}`}
-              width="24"
-            />
-            <span>{technology.name}</span>
+      <header className={styles.stackHeading}>
+        <span className="kicker">
+          {locale === 'es' ? 'Habilidades' : 'Skills'}
+        </span>
+        <h2 id="stack-title">{title}</h2>
+      </header>
+      <ul className={styles.stackGroups}>
+        {groupList.map((group) => (
+          <li className={styles.stackGroup} key={group.title}>
+            <h3>{group.title}</h3>
+            <ul>
+              {group.values.map((value) => {
+                const icon = technologies.find(
+                  (technology) => technology.name === value,
+                )?.icon
+                return (
+                  <li key={value}>
+                    {icon && (
+                      // biome-ignore lint/performance/noImgElement: these local, decorative technology icons are served directly beside their searchable text labels.
+                      <img
+                        alt=""
+                        height="28"
+                        loading="lazy"
+                        src={`/icons/devicon-v2.16.0/${icon}`}
+                        width="28"
+                      />
+                    )}
+                    <span>{value}</span>
+                  </li>
+                )
+              })}
+            </ul>
           </li>
         ))}
       </ul>
+      <p className={styles.stackNote}>
+        {locale === 'es'
+          ? 'Tecnologías documentadas en los proyectos del portafolio.'
+          : 'Technologies documented in the portfolio projects.'}
+      </p>
     </section>
   )
 }

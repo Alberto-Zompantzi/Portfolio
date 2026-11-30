@@ -8,7 +8,6 @@ import styles from './project-catalog.module.css'
 import { ProjectPermalinkButton } from './project-permalink-button'
 import previewStyles from './project-preview.module.css'
 import { ProjectPreviewImage } from './project-preview-image'
-import { SectionHeading } from './section-heading'
 
 type Locale = 'es' | 'en'
 type StackTag =
@@ -102,6 +101,7 @@ const projectOrder = [
 
 const copy = {
   es: {
+    category: 'Proyectos',
     title: 'Proyectos',
     filters: 'Filtrar proyectos',
     stack: 'Tecnología',
@@ -126,6 +126,7 @@ const copy = {
     dialog: (title: string) => `Ficha de ${title}`,
   },
   en: {
+    category: 'Projects',
     title: 'Projects',
     filters: 'Filter projects',
     stack: 'Technology',
@@ -272,11 +273,10 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
       id="projects"
       aria-labelledby="projects-title"
     >
-      <SectionHeading
-        id="projects-title"
-        label={text.title}
-        title={locale === 'es' ? 'Trabajo destacado' : 'Featured work'}
-      />
+      <div className={styles.sectionHeading}>
+        <span className="kicker">{text.category}</span>
+        <h2 id="projects-title">{text.title}</h2>
+      </div>
 
       {enhanced && (
         <div className={styles.filterPanel}>
@@ -360,25 +360,35 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
                 hidden={enhanced && !matches}
                 key={project.slug}
               >
-                {media && (
-                  <figure
-                    className={`${previewStyles.projectPreview} ${project.slug === 'automatizacion-n8n' ? previewStyles.n8nPreview : ''}`}
-                  >
-                    <ProjectPreviewImage asset={media} locale={locale} />
-                  </figure>
-                )}
                 <div className={styles.projectIntro}>
-                  <div>
+                  {media && (
+                    <figure
+                      className={`${previewStyles.projectPreview} ${project.slug === 'automatizacion-n8n' ? previewStyles.n8nPreview : ''}`}
+                    >
+                      <ProjectPreviewImage asset={media} locale={locale} />
+                    </figure>
+                  )}
+                  <div className={styles.projectCopy}>
                     <h3 id={`${project.slug}-title`}>{content.title}</h3>
                     <p>{content.summary}</p>
+                    <ul className={styles.projectTags} aria-label={text.stack}>
+                      {project.stackTags.map((tag) => {
+                        const option = filters.stack.find(
+                          (entry) => entry.value === (tag as StackTag),
+                        )
+                        return option ? (
+                          <li key={tag}>{option[locale]}</li>
+                        ) : null
+                      })}
+                    </ul>
+                    <a
+                      className={styles.detailLink}
+                      href={`#${project.slug}`}
+                      onClick={(event) => openProject(event, project)}
+                    >
+                      {text.fullDetails} <span aria-hidden="true">→</span>
+                    </a>
                   </div>
-                  <a
-                    className={styles.detailLink}
-                    href={`#${project.slug}`}
-                    onClick={(event) => openProject(event, project)}
-                  >
-                    {text.fullDetails}
-                  </a>
                 </div>
 
                 <section
@@ -413,7 +423,9 @@ export function ProjectCatalog({ locale }: { locale: Locale }) {
               </button>
             </div>
             {activeMedia && (
-              <figure className={previewStyles.projectPreview}>
+              <figure
+                className={`${previewStyles.projectPreview} ${activeProject.slug === 'automatizacion-n8n' ? previewStyles.n8nPreview : ''}`}
+              >
                 <ProjectPreviewImage asset={activeMedia} locale={locale} />
               </figure>
             )}

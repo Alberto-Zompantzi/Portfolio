@@ -1,8 +1,9 @@
 'use client'
 
 import { type FormEvent, useEffect, useState } from 'react'
+import { mediaCatalog } from '../config/media'
+import { profile } from '../data/profile'
 import type { ContactSubmission } from '../types/contact'
-import { SectionHeading } from './section-heading'
 
 type Locale = 'es' | 'en'
 type Field = keyof ContactSubmission
@@ -51,6 +52,7 @@ const fieldId: Record<Field, string> = {
 
 export function ContactForm({ locale }: { locale: Locale }) {
   const text = messages[locale]
+  const portrait = mediaCatalog.assets.find((asset) => asset.id === 'profile')
   const [hydrated, setHydrated] = useState(false)
   const [state, setState] = useState<FormState>('idle')
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
@@ -125,123 +127,151 @@ export function ContactForm({ locale }: { locale: Locale }) {
 
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <SectionHeading
-        id="contact-title"
-        label={locale === 'es' ? 'Contacto' : 'Contact'}
-        title={text.title}
-      />
-      <p>{text.intro}</p>
-      <form
-        className="contact-form"
-        method="post"
-        noValidate
-        onSubmit={handleSubmit}
-      >
-        <div className="contact-form__field">
-          <label htmlFor={fieldId.nombre}>{text.name}</label>
-          <input
-            autoComplete="name"
-            disabled={state === 'submitting' || state === 'success'}
-            id={fieldId.nombre}
-            name="nombre"
-            onChange={(event) => {
-              event.currentTarget.setCustomValidity('')
-              clearError('nombre')
-            }}
-            required
-            aria-invalid={Boolean(errors.nombre)}
-            aria-describedby={
-              errors.nombre ? `${fieldId.nombre}-error` : undefined
-            }
-          />
-          {errors.nombre && (
-            <p className="contact-form__error" id={`${fieldId.nombre}-error`}>
-              {errors.nombre}
-            </p>
+      <div className="contact-copy">
+        <span className="kicker">
+          {locale === 'es' ? 'Contacto' : 'Contact'}
+        </span>
+        <h2 id="contact-title">{text.title}</h2>
+        <p>{text.intro}</p>
+      </div>
+      <div className="contact-panel">
+        <div className="contact-panel__identity">
+          {portrait && (
+            // biome-ignore lint/performance/noImgElement: the verified profile image is served directly in the static page.
+            <img
+              src={portrait.url}
+              alt={portrait.alt[locale]}
+              width="64"
+              height="64"
+              loading="lazy"
+            />
           )}
+          <div>
+            <h3>Alberto Zompantzi</h3>
+            <p>{profile[locale].headline}</p>
+          </div>
         </div>
-        <div className="contact-form__field">
-          <label htmlFor={fieldId.email}>{text.email}</label>
-          <input
-            autoComplete="email"
-            disabled={state === 'submitting' || state === 'success'}
-            id={fieldId.email}
-            name="email"
-            onChange={(event) => {
-              event.currentTarget.setCustomValidity('')
-              clearError('email')
-            }}
-            required
-            type="email"
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={
-              errors.email ? `${fieldId.email}-error` : undefined
-            }
-          />
-          {errors.email && (
-            <p className="contact-form__error" id={`${fieldId.email}-error`}>
-              {errors.email}
-            </p>
-          )}
-        </div>
-        <div className="contact-form__field">
-          <label htmlFor={fieldId.mensaje}>{text.message}</label>
-          <textarea
-            disabled={state === 'submitting' || state === 'success'}
-            id={fieldId.mensaje}
-            name="mensaje"
-            onChange={(event) => {
-              event.currentTarget.setCustomValidity('')
-              clearError('mensaje')
-            }}
-            required
-            rows={5}
-            aria-invalid={Boolean(errors.mensaje)}
-            aria-describedby={
-              errors.mensaje ? `${fieldId.mensaje}-error` : undefined
-            }
-          />
-          {errors.mensaje && (
-            <p className="contact-form__error" id={`${fieldId.mensaje}-error`}>
-              {errors.mensaje}
-            </p>
-          )}
-        </div>
-        <div className="contact-form__trap" aria-hidden="true">
-          <label htmlFor="contact-website">Website</label>
-          <input
-            autoComplete="off"
-            id="contact-website"
-            name="website"
-            tabIndex={-1}
-          />
-        </div>
-        <button
-          disabled={!hydrated || state === 'submitting' || state === 'success'}
-          type="submit"
+        <form
+          className="contact-form"
+          method="post"
+          noValidate
+          onSubmit={handleSubmit}
         >
-          {state === 'submitting' ? text.loading : text.submit}
-        </button>
-        <p className="contact-form__privacy">{text.privacy}</p>
-        {state === 'submitting' && (
-          <p role="status" aria-live="polite">
-            {text.loading}
-          </p>
-        )}
-        {state === 'success' && (
-          <p className="contact-form__success" role="status" aria-live="polite">
-            {text.success}
-          </p>
-        )}
-        {state === 'error' && (
-          <p className="contact-form__error" role="alert">
-            {text.error}
-          </p>
-        )}
-        <noscript>
-          <p>{text.noscript}</p>
-        </noscript>
-      </form>
+          <div className="contact-form__field">
+            <label htmlFor={fieldId.nombre}>{text.name}</label>
+            <input
+              autoComplete="name"
+              disabled={state === 'submitting' || state === 'success'}
+              id={fieldId.nombre}
+              name="nombre"
+              onChange={(event) => {
+                event.currentTarget.setCustomValidity('')
+                clearError('nombre')
+              }}
+              required
+              aria-invalid={Boolean(errors.nombre)}
+              aria-describedby={
+                errors.nombre ? `${fieldId.nombre}-error` : undefined
+              }
+            />
+            {errors.nombre && (
+              <p className="contact-form__error" id={`${fieldId.nombre}-error`}>
+                {errors.nombre}
+              </p>
+            )}
+          </div>
+          <div className="contact-form__field">
+            <label htmlFor={fieldId.email}>{text.email}</label>
+            <input
+              autoComplete="email"
+              disabled={state === 'submitting' || state === 'success'}
+              id={fieldId.email}
+              name="email"
+              onChange={(event) => {
+                event.currentTarget.setCustomValidity('')
+                clearError('email')
+              }}
+              required
+              type="email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={
+                errors.email ? `${fieldId.email}-error` : undefined
+              }
+            />
+            {errors.email && (
+              <p className="contact-form__error" id={`${fieldId.email}-error`}>
+                {errors.email}
+              </p>
+            )}
+          </div>
+          <div className="contact-form__field">
+            <label htmlFor={fieldId.mensaje}>{text.message}</label>
+            <textarea
+              disabled={state === 'submitting' || state === 'success'}
+              id={fieldId.mensaje}
+              name="mensaje"
+              onChange={(event) => {
+                event.currentTarget.setCustomValidity('')
+                clearError('mensaje')
+              }}
+              required
+              rows={5}
+              aria-invalid={Boolean(errors.mensaje)}
+              aria-describedby={
+                errors.mensaje ? `${fieldId.mensaje}-error` : undefined
+              }
+            />
+            {errors.mensaje && (
+              <p
+                className="contact-form__error"
+                id={`${fieldId.mensaje}-error`}
+              >
+                {errors.mensaje}
+              </p>
+            )}
+          </div>
+          <div className="contact-form__trap" aria-hidden="true">
+            <label htmlFor="contact-website">Website</label>
+            <input
+              autoComplete="off"
+              id="contact-website"
+              name="website"
+              tabIndex={-1}
+            />
+          </div>
+          <button
+            disabled={
+              !hydrated || state === 'submitting' || state === 'success'
+            }
+            type="submit"
+          >
+            {state === 'submitting' ? text.loading : text.submit}
+          </button>
+          <p className="contact-form__privacy">{text.privacy}</p>
+          {state === 'submitting' && (
+            <p role="status" aria-live="polite">
+              {text.loading}
+            </p>
+          )}
+          {state === 'success' && (
+            <p
+              className="contact-form__success"
+              role="status"
+              aria-live="polite"
+            >
+              {text.success}
+            </p>
+          )}
+          {state === 'error' && (
+            <p className="contact-form__error" role="alert">
+              {text.error}
+            </p>
+          )}
+          <noscript>
+            <p>{text.noscript}</p>
+          </noscript>
+        </form>
+      </div>
     </section>
   )
 }
