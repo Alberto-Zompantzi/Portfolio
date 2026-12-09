@@ -99,6 +99,38 @@ const projectOrder = [
   'casa-zompantzi',
 ]
 
+const technologyIcons: Record<string, string> = {
+  'React 19': 'react-original.svg',
+  React: 'react-original.svg',
+  TypeScript: 'typescript-original.svg',
+  'Material UI': 'materialui-original.svg',
+  'React Router': 'reactrouter-original.svg',
+  'Java 17': 'java-original.svg',
+  'Java 21': 'java-original.svg',
+  Java: 'java-original.svg',
+  'Spring Boot 3.3': 'spring-original.svg',
+  'Spring Boot': 'spring-original.svg',
+  'Spring Data JPA': 'spring-original.svg',
+  'Hibernate/JPA': 'hibernate-original.svg',
+  PostgreSQL: 'postgresql-original.svg',
+  Python: 'python-original.svg',
+  Docker: 'docker-original.svg',
+  Vite: 'vitejs-original.svg',
+  JavaScript: 'javascript-original.svg',
+  CSS: 'css3-original.svg',
+  HTML: 'html5-original.svg',
+  MongoDB: 'mongodb-original.svg',
+  'Tailwind CSS': 'tailwindcss-original.svg',
+  GitHub: 'github-original.svg',
+  Git: 'git-original.svg',
+  Linux: 'linux-original.svg',
+  'JUnit 5': 'junit-original.svg',
+  'Google Gemini': 'google-original.svg',
+  Streamlit: 'streamlit-original.svg',
+  FastAPI: 'fastapi-original.svg',
+  'Oracle Cloud Infrastructure': 'oracle-original.svg',
+}
+
 const copy = {
   es: {
     category: 'Proyectos',
@@ -171,7 +203,29 @@ function ProjectFacts({
       <dt>{text.solution}</dt>
       <dd>{content.solution}</dd>
       <dt>{text.stackDetails}</dt>
-      <dd>{content.stackDescription}</dd>
+      <dd>
+        <ul className={styles.stackTechnologies}>
+          {content.stackTechnologies.map((technology) => {
+            const icon = technologyIcons[technology]
+
+            return (
+              <li key={technology}>
+                {icon && (
+                  // biome-ignore lint/performance/noImgElement: local Devicon SVGs are decorative beside their readable technology names.
+                  <img
+                    alt=""
+                    height="24"
+                    loading="lazy"
+                    src={`/icons/devicon-v2.16.0/${icon}`}
+                    width="24"
+                  />
+                )}
+                <span>{technology}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </dd>
       <dt>{text.roleDetails}</dt>
       <dd>{content.roleDescription}</dd>
       {content.architecture && (

@@ -24,12 +24,12 @@ export const profile: LocalizedRecord<LocalizedProfileContent> = {
   es: {
     headline: 'Ingeniero de Software Full-Stack',
     summary:
-      'Diseña y desarrolla productos full stack con React, Java y Python. Integra APIs, datos e inteligencia artificial para resolver problemas reales.',
+      'Diseño y desarrollo productos full stack con React, Java y Python. Integro APIs, datos e inteligencia artificial para resolver problemas reales.',
   },
   en: {
     headline: 'Full-Stack Software Engineer',
     summary:
-      'Designs and builds full-stack products with React, Java, and Python. Integrates APIs, data, and artificial intelligence to solve real problems.',
+      'I design and build full-stack products with React, Java, and Python. I integrate APIs, data, and artificial intelligence to solve real problems.',
   },
 }
 
@@ -39,48 +39,48 @@ export const experience: LocalizedRecord<LocalizedExperienceEntry[]> = {
     {
       title: 'Servicio social',
       organization: 'Agencia Espacial Mexicana (AEM)',
-      description: 'Servicio social actualmente en curso.',
+      description: 'Realizo mi servicio social actualmente.',
     },
     {
       title: 'Liderazgo de proyecto en hackatón',
       organization: 'No Country',
-      description: 'Lidera un proyecto en un hackatón actualmente en curso.',
+      description: 'Lidero un proyecto en un hackatón actualmente en curso.',
     },
     {
       title: 'Liderazgo de MediFlow en hackatón',
       organization: 'Oracle Next Education (ONE)',
       description:
-        'Lideró en el hackatón final el proyecto colaborativo MediFlow, de triaje y auditoría de documentos clínicos, desplegado en Oracle Cloud Infrastructure (OCI).',
+        'Lideré el proyecto colaborativo MediFlow, enfocado en el triaje y la auditoría de documentos clínicos, durante el hackatón final. El proyecto está desplegado en Oracle Cloud Infrastructure (OCI).',
     },
     {
       period: 'T1 2025–presente',
       title: 'Desarrollo de proyectos del portafolio',
       description:
-        'Desarrollo de proyectos de software publicados, incluido Tzompcomer B2B con componentes de frontend y backend.',
+        'Desarrollo proyectos de software publicados, incluido Tzompcomer B2B, con componentes de frontend y backend.',
     },
   ],
   en: [
     {
       title: 'Social service placement',
       organization: 'Mexican Space Agency (AEM)',
-      description: 'Social service placement currently in progress.',
+      description: 'I am currently completing my social service placement.',
     },
     {
       title: 'Hackathon project leadership',
       organization: 'No Country',
-      description: 'Currently leading a project in an ongoing hackathon.',
+      description: 'I am currently leading a project in an ongoing hackathon.',
     },
     {
       title: 'MediFlow hackathon project lead',
       organization: 'Oracle Next Education (ONE)',
       description:
-        'Led the collaborative MediFlow clinical document triage and audit project at the program’s final hackathon; it is deployed on Oracle Cloud Infrastructure (OCI).',
+        'I led MediFlow, a collaborative project focused on clinical document triage and audit, at the program’s final hackathon. The project is deployed on Oracle Cloud Infrastructure (OCI).',
     },
     {
       period: 'Q1 2025–present',
       title: 'Portfolio project development',
       description:
-        'Develops published software projects, including Tzompcomer B2B with frontend and backend components.',
+        'I develop published software projects, including Tzompcomer B2B, with frontend and backend components.',
     },
   ],
 }
@@ -92,52 +92,52 @@ export const education: LocalizedRecord<LocalizedEducationEntry[]> = {
       institution:
         'Instituto de Educación a Distancia del Estado de Puebla (IEDEP)',
       period: '2025–presente',
-      description: 'En etapa final, según el CV vigente.',
+      description: 'Estoy en la etapa final de la licenciatura.',
     },
     {
       title: 'AI for Tech',
       institution: 'Oracle Next Education (ONE) y Alura Latam',
       description:
-        'Formación en IA generativa, sistemas multiagente e infraestructura OCI.',
+        'Me formé en IA generativa, sistemas multiagente e infraestructura OCI.',
     },
     {
       title: 'Oracle ONE Next Generation',
       institution: 'Oracle Next Education (ONE)',
       description:
-        'Programa completado, incluidas sus fases y la ruta AI Builder.',
+        'Completé el programa, incluidas sus fases y la ruta AI Builder.',
     },
     {
       title: 'ONE Tech AI Builder',
       institution: 'Oracle Next Education (ONE)',
-      description:
-        'Ruta completa de formación en inteligencia artificial, concluida.',
+      description: 'Completé la ruta de formación en inteligencia artificial.',
     },
     {
       title: 'OCI Foundations Associate',
       institution: 'Oracle',
       period: '2026',
-      description: 'Certificación de Oracle Cloud Infrastructure.',
+      description:
+        'Obtuve la certificación Oracle Cloud Infrastructure Foundations Associate.',
     },
     {
       title: 'OCI AI Foundations Associate',
       institution: 'Oracle',
       period: '2026',
       description:
-        'Certificación de fundamentos de IA de Oracle Cloud Infrastructure.',
+        'Obtuve la certificación Oracle Cloud Infrastructure AI Foundations Associate.',
     },
     {
       title: 'Programa Oracle ONE — Back-End Java',
       institution: 'Oracle Next Education (ONE) y Alura Latam',
       period: 'T1 2024–T4 2024',
       description:
-        'La línea de tiempo del portfolio registra este programa de formación en desarrollo backend con Java.',
+        'Participé en un programa de formación en desarrollo backend con Java.',
     },
     {
       title: 'DataCamp Skill Tracks',
       institution: 'DataCamp',
       period: 'T4 2024–T1 2025',
       description:
-        'Formación en AWS Cloud, Git y GitHub, Docker, scripting Bash y visualización de datos.',
+        'Me formé en AWS Cloud, Git y GitHub, Docker, scripting Bash y visualización de datos.',
     },
   ],
   en: [
@@ -146,49 +146,52 @@ export const education: LocalizedRecord<LocalizedEducationEntry[]> = {
       institution:
         'Instituto de Educación a Distancia del Estado de Puebla (IEDEP)',
       period: '2025–present',
-      description: 'In its final stage, according to the current CV.',
+      description: 'I am in the final stage of the degree program.',
     },
     {
       title: 'AI for Tech',
       institution: 'Oracle Next Education (ONE) and Alura Latam',
       description:
-        'Training in generative AI, multi-agent systems, and OCI infrastructure.',
+        'I trained in generative AI, multi-agent systems, and OCI infrastructure.',
     },
     {
       title: 'Oracle ONE Next Generation',
       institution: 'Oracle Next Education (ONE)',
       description:
-        'Completed the program, including its phases and the AI Builder path.',
+        'I completed the program, including its phases and the AI Builder path.',
     },
     {
       title: 'ONE Tech AI Builder',
       institution: 'Oracle Next Education (ONE)',
-      description: 'Completed the full artificial intelligence learning path.',
+      description: 'I completed the artificial intelligence learning path.',
     },
     {
       title: 'OCI Foundations Associate',
       institution: 'Oracle',
       period: '2026',
-      description: 'Oracle Cloud Infrastructure certification.',
+      description:
+        'I earned the Oracle Cloud Infrastructure Foundations Associate certification.',
     },
     {
       title: 'OCI AI Foundations Associate',
       institution: 'Oracle',
       period: '2026',
-      description: 'Oracle Cloud Infrastructure AI foundations certification.',
+      description:
+        'I earned the Oracle Cloud Infrastructure AI Foundations Associate certification.',
     },
     {
       title: 'Oracle ONE Program — Java Backend',
       institution: 'Oracle Next Education (ONE) and Alura Latam',
       period: 'Q1 2024–Q4 2024',
-      description: 'Backend development program focused on Java.',
+      description:
+        'I took part in a backend development program focused on Java.',
     },
     {
       title: 'DataCamp Skill Tracks',
       institution: 'DataCamp',
       period: 'Q4 2024–Q1 2025',
       description:
-        'Training in AWS Cloud, Git and GitHub, Docker, Bash scripting, and data visualization.',
+        'I trained in AWS Cloud, Git and GitHub, Docker, Bash scripting, and data visualization.',
     },
   ],
 }

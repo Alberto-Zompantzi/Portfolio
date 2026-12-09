@@ -166,6 +166,9 @@
 
 .facts dt { color: var(--color-accent); font-weight: 700; }
 .facts dd { color: var(--color-text-secondary); margin: 0; }
+.stackTechnologies { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-tight) var(--space-control); list-style: none; margin: 0; padding: 0; }
+.stackTechnologies li { align-items: center; display: inline-flex; gap: var(--space-tight); }
+.stackTechnologies img { flex: 0 0 24px; height: 24px; object-fit: contain; width: 24px; }
 
 .links {
   align-items: start;
