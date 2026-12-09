@@ -37,7 +37,7 @@ const copy = {
     about: 'Sobre mí',
     aboutTitle: 'Ingeniería para resolver problemas reales',
     aboutBody:
-      'Desarrolla productos web que conectan interfaces, APIs y datos. Su trayectoria incluye comercio B2B, experiencias de reserva y herramientas de inteligencia artificial con revisión humana.',
+      'Desarrollo productos web que conectan interfaces, APIs y datos. Mi trayectoria incluye proyectos de comercio B2B, experiencias de reserva y herramientas de inteligencia artificial con revisión humana.',
     stack: 'Habilidades',
   },
   en: {
@@ -59,7 +59,7 @@ const copy = {
     about: 'About',
     aboutTitle: 'Software built to solve real problems',
     aboutBody:
-      'Builds web products that connect interfaces, APIs, and data. His work includes B2B commerce, booking experiences, and artificial intelligence tools with human review.',
+      'I build web products that connect interfaces, APIs, and data. My work includes B2B commerce, booking experiences, and artificial intelligence tools with human review.',
     stack: 'Skills',
   },
 } as const

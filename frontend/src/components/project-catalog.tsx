@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { mediaCatalog } from '../config/media'
 import { type Project, projects } from '../data/projects'
+import { technologyIcons } from '../data/technology-icons'
 import styles from './project-catalog.module.css'
 import { ProjectPermalinkButton } from './project-permalink-button'
 import previewStyles from './project-preview.module.css'
@@ -171,7 +172,34 @@ function ProjectFacts({
       <dt>{text.solution}</dt>
       <dd>{content.solution}</dd>
       <dt>{text.stackDetails}</dt>
-      <dd>{content.stackDescription}</dd>
+      <dd>
+        <ul className={styles.stackTechnologies}>
+          {content.stackTechnologies.map((technology) => {
+            const icon = technologyIcons[technology]
+
+            return (
+              <li key={technology}>
+                {icon && (
+                  // biome-ignore lint/performance/noImgElement: local Devicon SVGs are decorative beside their readable technology names.
+                  <img
+                    alt=""
+                    height="24"
+                    loading="lazy"
+                    data-monochrome={
+                      technology === 'Render' || technology === 'EmailJS'
+                        ? 'true'
+                        : undefined
+                    }
+                    src={`/icons/${icon}`}
+                    width="24"
+                  />
+                )}
+                <span>{technology}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </dd>
       <dt>{text.roleDetails}</dt>
       <dd>{content.roleDescription}</dd>
       {content.architecture && (

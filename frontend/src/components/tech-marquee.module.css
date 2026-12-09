@@ -47,6 +47,7 @@
 .stackGroup > ul { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-grid); list-style: none; }
 .stackGroup > ul > li { align-items: center; color: var(--color-text-primary); display: inline-flex; font-weight: 600; gap: var(--space-tight); min-height: 40px; }
 .stackGroup img { flex: none; object-fit: contain; }
+:global(:root[data-theme='dark']) .stackGroup img[data-monochrome='true'] { filter: invert(1); }
 .stackNote { color: var(--color-text-faint); font-size: 14px; margin: var(--space-group) auto 0; max-width: 900px; text-align: center; }
 
 @media (max-width: 767px) {

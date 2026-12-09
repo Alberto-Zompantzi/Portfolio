@@ -1,13 +1,15 @@
 'use client'
 
+import emailjs from '@emailjs/browser'
 import { type FormEvent, useEffect, useState } from 'react'
+import { emailjsConfig } from '../config/emailjs'
 import { mediaCatalog } from '../config/media'
 import { profile } from '../data/profile'
 import type { ContactSubmission } from '../types/contact'
 
 type Locale = 'es' | 'en'
 type Field = keyof ContactSubmission
-type FormState = 'idle' | 'submitting' | 'success' | 'error'
+type FormState = 'idle' | 'submitting' | 'success' | 'partial' | 'error'
 
 const messages = {
   es: {
@@ -19,6 +21,10 @@ const messages = {
     submit: 'Enviar mensaje',
     loading: 'Enviando mensaje…',
     success: 'Gracias por escribir. Recibí tu mensaje y responderé pronto.',
+    partialApi:
+      'Recibí tu mensaje por correo, pero no pude registrarlo automáticamente.',
+    partialEmail:
+      'Registré tu mensaje, pero no recibí la notificación por correo.',
     error: 'No se pudo enviar el mensaje. Inténtalo de nuevo.',
     privacy: 'Usaré tus datos exclusivamente para responder a este contacto.',
     noscript: 'Activa JavaScript para enviar este formulario.',
@@ -35,6 +41,10 @@ const messages = {
     loading: 'Sending your message…',
     success:
       'Thanks for reaching out. I received your message and will reply soon.',
+    partialApi:
+      'I received your message by email, but could not register it automatically.',
+    partialEmail:
+      'I registered your message, but did not receive the email notification.',
     error: 'Your message could not be sent. Please try again.',
     privacy: 'I will use your information only to respond to this message.',
     noscript: 'Enable JavaScript to send this form.',
@@ -56,6 +66,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const [hydrated, setHydrated] = useState(false)
   const [state, setState] = useState<FormState>('idle')
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
+  const [deliveryMessage, setDeliveryMessage] = useState<string | null>(null)
 
   useEffect(() => setHydrated(true), [])
 
@@ -93,32 +104,51 @@ export function ContactForm({ locale }: { locale: Locale }) {
       return
     }
 
-    void send(values)
+    void send(values, form)
   }
 
-  async function send(payload: ContactSubmission) {
+  async function send(payload: ContactSubmission, form: HTMLFormElement) {
     setState('submitting')
+    setDeliveryMessage(null)
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(
       /\/+$/,
       '',
     )
-    if (!baseUrl) {
-      setState('error')
+    const { serviceId, templateId, publicKey } = emailjsConfig
+    const apiRequest = baseUrl
+      ? fetch(`${baseUrl}/api/v1/contactos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          redirect: 'error',
+          signal: AbortSignal.timeout(35_000),
+        }).then((response) => response.ok)
+      : Promise.resolve(false)
+    const emailRequest =
+      serviceId && templateId && publicKey
+        ? emailjs
+            .sendForm(serviceId, templateId, form, { publicKey })
+            .then(() => true)
+        : Promise.resolve(false)
+    const [apiResult, emailResult] = await Promise.allSettled([
+      apiRequest,
+      emailRequest,
+    ])
+    const apiSucceeded = apiResult.status === 'fulfilled' && apiResult.value
+    const emailSucceeded =
+      emailResult.status === 'fulfilled' && emailResult.value
+
+    if (apiSucceeded && emailSucceeded) {
+      setState('success')
       return
     }
 
-    try {
-      const response = await fetch(`${baseUrl}/api/v1/contactos`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        redirect: 'error',
-        signal: AbortSignal.timeout(35_000),
-      })
-      setState(response.ok ? 'success' : 'error')
-    } catch {
-      setState('error')
+    if (apiSucceeded || emailSucceeded) {
+      setDeliveryMessage(apiSucceeded ? text.partialEmail : text.partialApi)
+      setState('partial')
+      return
     }
+    setState('error')
   }
 
   function clearError(field: Field) {
@@ -161,7 +191,11 @@ export function ContactForm({ locale }: { locale: Locale }) {
             <label htmlFor={fieldId.nombre}>{text.name}</label>
             <input
               autoComplete="name"
-              disabled={state === 'submitting' || state === 'success'}
+              disabled={
+                state === 'submitting' ||
+                state === 'success' ||
+                state === 'partial'
+              }
               id={fieldId.nombre}
               name="nombre"
               onChange={(event) => {
@@ -184,7 +218,11 @@ export function ContactForm({ locale }: { locale: Locale }) {
             <label htmlFor={fieldId.email}>{text.email}</label>
             <input
               autoComplete="email"
-              disabled={state === 'submitting' || state === 'success'}
+              disabled={
+                state === 'submitting' ||
+                state === 'success' ||
+                state === 'partial'
+              }
               id={fieldId.email}
               name="email"
               onChange={(event) => {
@@ -207,7 +245,11 @@ export function ContactForm({ locale }: { locale: Locale }) {
           <div className="contact-form__field">
             <label htmlFor={fieldId.mensaje}>{text.message}</label>
             <textarea
-              disabled={state === 'submitting' || state === 'success'}
+              disabled={
+                state === 'submitting' ||
+                state === 'success' ||
+                state === 'partial'
+              }
               id={fieldId.mensaje}
               name="mensaje"
               onChange={(event) => {
@@ -241,7 +283,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
           </div>
           <button
             disabled={
-              !hydrated || state === 'submitting' || state === 'success'
+              !hydrated ||
+              state === 'submitting' ||
+              state === 'success' ||
+              state === 'partial'
             }
             type="submit"
           >
@@ -260,6 +305,11 @@ export function ContactForm({ locale }: { locale: Locale }) {
               aria-live="polite"
             >
               {text.success}
+            </p>
+          )}
+          {state === 'partial' && deliveryMessage && (
+            <p className="contact-form__error" role="alert">
+              {deliveryMessage}
             </p>
           )}
           {state === 'error' && (

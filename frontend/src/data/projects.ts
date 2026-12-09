@@ -5,7 +5,7 @@ export interface LocalizedProjectContent {
   summary: string
   problem: string
   solution: string
-  stackDescription: string
+  stackTechnologies: string[]
   roleDescription: string
   architecture?: string | null
   flowOrDiagram?: string | null
@@ -46,10 +46,15 @@ export const projects: ProjectCatalog = [
           'Las consultas sobre documentación financiera requieren respuestas que puedan revisarse frente a sus fuentes.',
         solution:
           'La aplicación ingiere documentos y ofrece una interfaz de consulta que acompaña las respuestas con referencias de origen.',
-        stackDescription:
-          'Python 3.11, LangChain, FAISS, Google Gemini, Streamlit y Docker.',
-        roleDescription:
-          'Desarrollo del agente RAG y de la interfaz de consulta.',
+        stackTechnologies: [
+          'Python',
+          'LangChain',
+          'FAISS',
+          'Google Gemini',
+          'Streamlit',
+          'Docker',
+        ],
+        roleDescription: 'Desarrollé el agente RAG y la interfaz de consulta.',
         architecture:
           'El repositorio describe una cadena RAG de LangChain con índice FAISS, expuesta mediante una interfaz Streamlit.',
       },
@@ -61,10 +66,15 @@ export const projects: ProjectCatalog = [
           'Questions about financial documentation require answers that can be checked against their sources.',
         solution:
           'The application ingests documents and provides a query interface that pairs answers with source references.',
-        stackDescription:
-          'Python 3.11, LangChain, FAISS, Google Gemini, Streamlit, and Docker.',
-        roleDescription:
-          'Development of the RAG agent and its query interface.',
+        stackTechnologies: [
+          'Python',
+          'LangChain',
+          'FAISS',
+          'Google Gemini',
+          'Streamlit',
+          'Docker',
+        ],
+        roleDescription: 'I developed the RAG agent and its query interface.',
         architecture:
           'The repository describes a LangChain RAG pipeline with a FAISS index, exposed through a Streamlit interface.',
       },
@@ -92,10 +102,17 @@ export const projects: ProjectCatalog = [
           'El proyecto aborda la consulta de un catálogo B2B y la incorporación de productos desde hojas de cálculo.',
         solution:
           'Una interfaz React presenta el catálogo y el carrito; el proyecto también documenta operaciones de catálogo y carga masiva de hojas de cálculo.',
-        stackDescription:
-          'Java 17, Spring Boot 3.3, Spring Data JPA, PostgreSQL, Apache POI, React 19 y Docker.',
+        stackTechnologies: [
+          'Java 17',
+          'Spring Boot 3.3',
+          'Spring Data JPA',
+          'PostgreSQL',
+          'Apache POI',
+          'React 19',
+          'Docker',
+        ],
         roleDescription:
-          'Contribución de desarrollo en los componentes de backend y frontend del proyecto.',
+          'Contribuí al desarrollo de los componentes de backend y frontend del proyecto.',
         architecture:
           'El README describe una SPA React que consume un catálogo REST y una aplicación Java con Spring Boot organizada por capas.',
         flowOrDiagram: null,
@@ -110,10 +127,17 @@ export const projects: ProjectCatalog = [
           'The project addresses browsing a B2B catalog and adding products from spreadsheets.',
         solution:
           'A React interface presents the catalog and shopping cart; the project also documents catalog operations and bulk spreadsheet imports.',
-        stackDescription:
-          'Java 17, Spring Boot 3.3, Spring Data JPA, PostgreSQL, Apache POI, React 19, and Docker.',
+        stackTechnologies: [
+          'Java 17',
+          'Spring Boot 3.3',
+          'Spring Data JPA',
+          'PostgreSQL',
+          'Apache POI',
+          'React 19',
+          'Docker',
+        ],
         roleDescription:
-          'Development contribution across the project’s backend and frontend components.',
+          'I contributed to the development of the project’s backend and frontend components.',
         architecture:
           'The README describes a React SPA that consumes a REST catalog and a layered Java application using Spring Boot.',
         flowOrDiagram: null,
@@ -140,10 +164,17 @@ export const projects: ProjectCatalog = [
           'El proyecto reúne la presentación de actividades y paquetes con un flujo para solicitar reservaciones.',
         solution:
           'Una aplicación React presenta el catálogo y calcula paquetes según la selección; el formulario de reservación se integra con el servicio del proyecto.',
-        stackDescription:
-          'React 19, Vite, JavaScript, CSS, Fetch API, Spring Boot y PostgreSQL.',
+        stackTechnologies: [
+          'React 19',
+          'Vite',
+          'JavaScript',
+          'CSS',
+          'Fetch API',
+          'Spring Boot',
+          'PostgreSQL',
+        ],
         roleDescription:
-          'Desarrollo full stack del frontend de reservas y su integración con el servicio del proyecto.',
+          'Desarrollé el frontend full stack de reservas y lo integré con el servicio del proyecto.',
         architecture:
           'El repositorio documenta una SPA React con catálogo basado en datos, calculadora de paquetes y formulario que consume el servicio mediante Fetch API.',
       },
@@ -155,10 +186,17 @@ export const projects: ProjectCatalog = [
           'The project brings the presentation of activities and packages together with a reservation request flow.',
         solution:
           'A React application presents the catalog and calculates packages from the selected options; the reservation form integrates with the project service.',
-        stackDescription:
-          'React 19, Vite, JavaScript, CSS, Fetch API, Spring Boot, and PostgreSQL.',
+        stackTechnologies: [
+          'React 19',
+          'Vite',
+          'JavaScript',
+          'CSS',
+          'Fetch API',
+          'Spring Boot',
+          'PostgreSQL',
+        ],
         roleDescription:
-          'Full-stack development of the booking frontend and its integration with the project service.',
+          'I developed the full-stack booking frontend and integrated it with the project service.',
         architecture:
           'The repository documents a React SPA with a data-driven catalog, package calculator, and form that calls the service through Fetch API.',
       },
@@ -182,10 +220,16 @@ export const projects: ProjectCatalog = [
           'El sitio organiza la presentación de la empresa y su catálogo de productos en una experiencia web navegable.',
         solution:
           'Una aplicación React ofrece páginas de inicio, productos, historia y sucursales, con contenido de catálogo separado y metadatos por página.',
-        stackDescription:
-          'React, Vite, React Router, JavaScript, CSS y Stripe.js.',
+        stackTechnologies: [
+          'React',
+          'Vite',
+          'React Router',
+          'JavaScript',
+          'CSS',
+          'Stripe.js',
+        ],
         roleDescription:
-          'Desarrollo frontend del sitio corporativo y del catálogo dinámico.',
+          'Desarrollé el frontend del sitio corporativo y el catálogo dinámico.',
         architecture:
           'El repositorio describe una aplicación React con rutas para sus secciones, datos de catálogo y componentes de tarjetas de producto.',
       },
@@ -197,10 +241,16 @@ export const projects: ProjectCatalog = [
           'The site organizes the company presentation and product catalog into a navigable web experience.',
         solution:
           'A React application provides home, products, history, and branch pages, with separate catalog content and page-level metadata.',
-        stackDescription:
-          'React, Vite, React Router, JavaScript, CSS, and Stripe.js.',
+        stackTechnologies: [
+          'React',
+          'Vite',
+          'React Router',
+          'JavaScript',
+          'CSS',
+          'Stripe.js',
+        ],
         roleDescription:
-          'Frontend development of the corporate website and dynamic catalog.',
+          'I developed the corporate website frontend and dynamic catalog.',
         architecture:
           'The repository describes a React application with routes for its sections, catalog data, and product card components.',
       },
@@ -224,9 +274,9 @@ export const projects: ProjectCatalog = [
           'El proyecto organiza la presentación de una marca de muebles infantiles y sus productos en un catálogo web.',
         solution:
           'Una página construida con tecnologías web nativas presenta el catálogo y la identidad visual de la marca.',
-        stackDescription: 'HTML, CSS y JavaScript.',
+        stackTechnologies: ['HTML', 'CSS', 'JavaScript'],
         roleDescription:
-          'Desarrollo frontend del catálogo y la presentación visual del sitio.',
+          'Desarrollé el frontend del catálogo y la presentación visual del sitio.',
         architecture:
           'El repositorio describe una página web con HTML semántico, estilos responsive y renderizado dinámico del catálogo con JavaScript.',
       },
@@ -238,9 +288,9 @@ export const projects: ProjectCatalog = [
           'The project organizes the presentation of a children’s furniture brand and its products in a web catalog.',
         solution:
           'A page built with native web technologies presents the catalog and the brand’s visual identity.',
-        stackDescription: 'HTML, CSS, and JavaScript.',
+        stackTechnologies: ['HTML', 'CSS', 'JavaScript'],
         roleDescription:
-          'Frontend development of the catalog and the site’s visual presentation.',
+          'I developed the catalog frontend and the site’s visual presentation.',
         architecture:
           'The repository describes a web page with semantic HTML, responsive styling, and JavaScript-driven catalog rendering.',
       },
@@ -264,10 +314,21 @@ export const projects: ProjectCatalog = [
           'La información extraída de documentos requiere organizarse para que una persona pueda revisarla.',
         solution:
           'El prototipo separa la interfaz, el procesamiento del servicio y la asistencia de IA; las decisiones que requieren validación permanecen sujetas a revisión humana.',
-        stackDescription:
-          'Interfaz, procesamiento del servicio y asistencia de inteligencia artificial.',
+        stackTechnologies: [
+          'React',
+          'TypeScript',
+          'Material UI',
+          'Java 21',
+          'Spring Boot',
+          'Python',
+          'FastAPI',
+          'Pydantic',
+          'PostgreSQL',
+          'Oracle Cloud Infrastructure',
+          'Google Gemini',
+        ],
         roleDescription:
-          'Liderazgo del proyecto colaborativo MediFlow en el hackatón final de Oracle Next Education.',
+          'Lideré el proyecto colaborativo MediFlow en el hackatón final de Oracle Next Education.',
         architecture:
           'La descripción revisada documenta una separación entre interfaz, procesamiento del servicio y asistencia de IA, sin publicar hosts, rutas ni esquemas internos.',
       },
@@ -279,10 +340,21 @@ export const projects: ProjectCatalog = [
           'Information extracted from documents needs to be organized so a person can review it.',
         solution:
           'The prototype separates the interface, service processing, and AI assistance; decisions that require validation remain subject to human review.',
-        stackDescription:
-          'Interface, service processing, and artificial intelligence assistance.',
+        stackTechnologies: [
+          'React',
+          'TypeScript',
+          'Material UI',
+          'Java 21',
+          'Spring Boot',
+          'Python',
+          'FastAPI',
+          'Pydantic',
+          'PostgreSQL',
+          'Oracle Cloud Infrastructure',
+          'Google Gemini',
+        ],
         roleDescription:
-          'Project leadership for the collaborative MediFlow project at the Oracle Next Education final hackathon.',
+          'I led the collaborative MediFlow project at the Oracle Next Education final hackathon.',
         architecture:
           'The reviewed description documents a separation between interface, service processing, and AI assistance, without publishing internal hosts, routes, or schemas.',
       },
@@ -306,9 +378,8 @@ export const projects: ProjectCatalog = [
           'La preparación de publicaciones editoriales requiere recopilar y organizar material antes de que una persona decida publicar.',
         solution:
           'El flujo apoya la recopilación de noticias de tecnología y la preparación de resúmenes y borradores; la decisión de publicar permanece bajo control humano.',
-        stackDescription:
-          'Automatización de flujos con n8n. No se detallan integraciones ni configuraciones porque el workflow de origen no está disponible para revisión.',
-        roleDescription: 'Diseño de un flujo personal de apoyo editorial.',
+        stackTechnologies: ['n8n'],
+        roleDescription: 'Diseñé un flujo personal de apoyo editorial.',
         architecture:
           'La ficha se limita a la descripción de alto nivel revisada y a la captura sanitizada. No publica código, enlaces, disparadores ni configuración del workflow.',
       },
@@ -320,9 +391,8 @@ export const projects: ProjectCatalog = [
           'Preparing editorial posts requires gathering and organizing material before a person decides to publish.',
         solution:
           'The workflow supports gathering technology news and preparing summaries and draft posts; the publishing decision remains under human control.',
-        stackDescription:
-          'Workflow automation with n8n. Integrations and configuration are not detailed because the source workflow is unavailable for review.',
-        roleDescription: 'Design of a personal editorial support workflow.',
+        stackTechnologies: ['n8n'],
+        roleDescription: 'I designed a personal editorial support workflow.',
         architecture:
           'This entry is limited to the reviewed high-level description and sanitized screenshot. It publishes no code, links, triggers, or workflow configuration.',
       },
