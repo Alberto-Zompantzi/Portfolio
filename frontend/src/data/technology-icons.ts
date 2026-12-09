@@ -47,6 +47,6 @@ export const technologyIcons: Record<string, string> = {
   'JUnit 5': 'simple-icons-v16.40.0/junit5.svg',
   Git: 'devicon-v2.16.0/git-original.svg',
   GitHub: 'devicon-v2.16.0/github-original.svg',
-  Linux: 'devicon-v2.16.0/linux-original.svg',
+  Linux: 'simple-icons-v16.40.0/linux.svg',
   Bash: 'devicon-v2.16.0/bash-original.svg',
 }
