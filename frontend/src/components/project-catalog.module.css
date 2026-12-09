@@ -169,6 +169,7 @@
 .stackTechnologies { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-tight) var(--space-control); list-style: none; margin: 0; padding: 0; }
 .stackTechnologies li { align-items: center; display: inline-flex; gap: var(--space-tight); }
 .stackTechnologies img { flex: 0 0 24px; height: 24px; object-fit: contain; width: 24px; }
+:global(:root[data-theme='dark']) .stackTechnologies img[data-monochrome='true'] { filter: invert(1); }
 
 .links {
   align-items: start;

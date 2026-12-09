@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { mediaCatalog } from '../config/media'
 import { type Project, projects } from '../data/projects'
+import { technologyIcons } from '../data/technology-icons'
 import styles from './project-catalog.module.css'
 import { ProjectPermalinkButton } from './project-permalink-button'
 import previewStyles from './project-preview.module.css'
@@ -99,38 +100,6 @@ const projectOrder = [
   'casa-zompantzi',
 ]
 
-const technologyIcons: Record<string, string> = {
-  'React 19': 'react-original.svg',
-  React: 'react-original.svg',
-  TypeScript: 'typescript-original.svg',
-  'Material UI': 'materialui-original.svg',
-  'React Router': 'reactrouter-original.svg',
-  'Java 17': 'java-original.svg',
-  'Java 21': 'java-original.svg',
-  Java: 'java-original.svg',
-  'Spring Boot 3.3': 'spring-original.svg',
-  'Spring Boot': 'spring-original.svg',
-  'Spring Data JPA': 'spring-original.svg',
-  'Hibernate/JPA': 'hibernate-original.svg',
-  PostgreSQL: 'postgresql-original.svg',
-  Python: 'python-original.svg',
-  Docker: 'docker-original.svg',
-  Vite: 'vitejs-original.svg',
-  JavaScript: 'javascript-original.svg',
-  CSS: 'css3-original.svg',
-  HTML: 'html5-original.svg',
-  MongoDB: 'mongodb-original.svg',
-  'Tailwind CSS': 'tailwindcss-original.svg',
-  GitHub: 'github-original.svg',
-  Git: 'git-original.svg',
-  Linux: 'linux-original.svg',
-  'JUnit 5': 'junit-original.svg',
-  'Google Gemini': 'google-original.svg',
-  Streamlit: 'streamlit-original.svg',
-  FastAPI: 'fastapi-original.svg',
-  'Oracle Cloud Infrastructure': 'oracle-original.svg',
-}
-
 const copy = {
   es: {
     category: 'Proyectos',
@@ -216,7 +185,12 @@ function ProjectFacts({
                     alt=""
                     height="24"
                     loading="lazy"
-                    src={`/icons/devicon-v2.16.0/${icon}`}
+                    data-monochrome={
+                      technology === 'Render' || technology === 'EmailJS'
+                        ? 'true'
+                        : undefined
+                    }
+                    src={`/icons/${icon}`}
                     width="24"
                   />
                 )}

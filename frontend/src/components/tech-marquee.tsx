@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { technologyIcons } from '../data/technology-icons'
 import styles from './tech-marquee.module.css'
 
 const technologies = [
@@ -158,12 +159,14 @@ const copy = {
     list: 'Tecnologías utilizadas en proyectos',
     pause: 'Pausar movimiento',
     resume: 'Reanudar movimiento',
+    stackNote: 'Tecnologías de mi CV y mis proyectos.',
   },
   en: {
     title: 'Technologies',
     list: 'Technologies used across projects',
     pause: 'Pause motion',
     resume: 'Resume motion',
+    stackNote: 'Technologies from my resume and projects.',
   },
 } as const
 
@@ -271,18 +274,21 @@ export function TechStackSection({ locale }: { locale: 'es' | 'en' }) {
             <h3>{group.title}</h3>
             <ul>
               {group.values.map((value) => {
-                const icon = technologies.find(
-                  (technology) => technology.name === value,
-                )?.icon
+                const icon = technologyIcons[value]
                 return (
                   <li key={value}>
                     {icon && (
                       // biome-ignore lint/performance/noImgElement: these local, decorative technology icons are served directly beside their searchable text labels.
                       <img
                         alt=""
+                        data-monochrome={
+                          value === 'Render' || value === 'EmailJS'
+                            ? 'true'
+                            : undefined
+                        }
                         height="28"
                         loading="lazy"
-                        src={`/icons/devicon-v2.16.0/${icon}`}
+                        src={`/icons/${icon}`}
                         width="28"
                       />
                     )}
@@ -294,11 +300,7 @@ export function TechStackSection({ locale }: { locale: 'es' | 'en' }) {
           </li>
         ))}
       </ul>
-      <p className={styles.stackNote}>
-        {locale === 'es'
-          ? 'Tecnologías documentadas en los proyectos del portafolio.'
-          : 'Technologies documented in the portfolio projects.'}
-      </p>
+      <p className={styles.stackNote}>{copy[locale].stackNote}</p>
     </section>
   )
 }

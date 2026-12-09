@@ -2,6 +2,7 @@
 
 import emailjs from '@emailjs/browser'
 import { type FormEvent, useEffect, useState } from 'react'
+import { emailjsConfig } from '../config/emailjs'
 import { mediaCatalog } from '../config/media'
 import { profile } from '../data/profile'
 import type { ContactSubmission } from '../types/contact'
@@ -113,9 +114,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       /\/+$/,
       '',
     )
-    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim()
-    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim()
-    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim()
+    const { serviceId, templateId, publicKey } = emailjsConfig
     const apiRequest = baseUrl
       ? fetch(`${baseUrl}/api/v1/contactos`, {
           method: 'POST',
